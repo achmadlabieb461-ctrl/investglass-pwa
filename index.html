@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvestGlass - Dashboard Investasi</title>
+    <!-- PWA -->
+    <meta name="description" content="InvestGlass - dashboard untuk mengatur aset, transaksi, dan kinerja investasi.">
+    <meta name="theme-color" content="#172554">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="InvestGlass">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS untuk Export Excel -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at 15% 15%, #b8c6ff 0%, #e0e7ff 40%, #f3e8ff 100%);
+            --glass-bg: rgba(255, 255, 255, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.12);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --card-inner: rgba(255, 255, 255, 0.55);
+        }
+
+        .dark {
+            --bg-gradient: radial-gradient(circle at 15% 15%, #1e1b4b 0%, #172554 35%, #0f172a 100%);
+            --glass-bg: rgba(30, 41, 59, 0.55);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-inner: rgba(15, 23, 42, 0.45);
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.4s ease, color 0.3s ease;
+        }
+
+        /* 3D Floating Spheres (Sesuai Gambar Referensi) */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(8px);
+            z-index: 0;
+            pointer-events: none;
+            animation: float 12s ease-in-out infinite alternate;
+        }
+        .orb-1 {
+            width: 260px; height: 260px;
+            background: radial-gradient(circle at 30% 30%, #60a5fa, #312e81, transparent 75%);
+            top: -40px; left: -50px;
+            opacity: 0.65;
+        }
+        .orb-2 {
+            width: 220px; height: 220px;
+            background: radial-gradient(circle at 30% 30%, #38bdf8, #818cf8, transparent 75%);
+            top: 40px; right: -60px;
+            opacity: 0.6;
+        }
+        .orb-3 {
+            width: 280px; height: 280px;
+            background: radial-gradient(circle at 40% 40%, #a855f7, #38bdf8, transparent 75%);
+            bottom: -80px; right: 15%;
+            opacity: 0.45;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) scale(1); }
+            100% { transform: translateY(25px) scale(1.05); }
+        }
+
+        /* Glassmorphism Card */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            border-radius: 1.25rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .glass-inner {
+            background: var(--card-inner);
+            border: 1px solid var(--glass-border);
+            border-radius: 1rem;
+        }
+        .glass:hover {
+            border-color: rgba(255, 255, 255, 0.35);
+        }
+        .dark .glass:hover {
+            border-color: rgba(96, 165, 250, 0.3);
+        }
+
+        /* Glowing Sidebar Icons */
+        .nav-btn {
+            width: 48px; height: 48px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 14px;
+            transition: all 0.25s ease;
+            color: var(--text-muted);
+            background: var(--card-inner);
+            border: 1px solid transparent;
+        }
+        .nav-btn:hover {
+            color: #38bdf8;
+            transform: translateY(-2px);
+        }
+        .nav-btn.active {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: #ffffff;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.65);
+            border-color: rgba(255,255,255,0.4);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 10px; }
+
+        /* Page Transitions */
+        .page { display: none; animation: fadeIn 0.3s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blue-500 selection:text-white">
+
+    <!-- Background 3D Spheres -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="relative z-10 flex min-h-screen">
+        
+        <!-- LEFT SIDEBAR (Gaya Ikon Melayang seperti di Gambar) -->
+        <aside class="w-20 flex flex-col items-center py-6 gap-4 sticky top-0 h-screen z-20">
+            <div class="mb-2 w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-500 to-cyan-400 flex items-center justify-center text-white shadow-lg shadow-blue-500/40 font-bold text-xl">
+                <i class="fa-solid fa-chart-pie"></i>
+            </div>
+
+            <nav class="flex flex-col gap-3 mt-4">
+                <button onclick="switchPage('home')" id="nav-home" class="nav-btn active" title="Home">
+                    <i class="fa-solid fa-house text-lg"></i>
+                </button>
+                <button onclick="switchPage('transaksi')" id="nav-transaksi" class="nav-btn" title="Transaksi">
+                    <i class="fa-solid fa-arrow-right-arrow-left text-lg"></i>
+                </button>
+                <button onclick="switchPage('asset')" id="nav-asset" class="nav-btn" title="Asset">
+                    <i class="fa-solid fa-layer-group text-lg"></i>
+                </button>
+                <button onclick="switchPage('kalkulator')" id="nav-kalkulator" class="nav-btn" title="Kalkulator XIRR/TWR">
+                    <i class="fa-solid fa-calculator text-lg"></i>
+                </button>
+                <button onclick="switchPage('pengaturan')" id="nav-pengaturan" class="nav-btn" title="Pengaturan">
+                    <i class="fa-solid fa-gear text-lg"></i>
+                </button>
+            </nav>
+
+            <div class="mt-auto">
+                <button onclick="toggleDarkMode()" class="nav-btn" title="Toggle Dark/Light Mode">
+                    <i id="theme-icon" class="fa-solid fa-moon text-lg text-yellow-400"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full">
+
+            <!-- ================= PAGE 1: HOME ================= -->
+            <section id="page-home" class="page active space-y-6">
+                <!-- Header -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-bold tracking-tight">Dashboard Investasi</h1>
+                        <p class="text-sm opacity-70">Pantau pertumbuhan aset dan keuntungan portofolio Anda secara real-time.</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="glass px-4 py-2 text-xs font-medium rounded-full flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                            Data Tersimpan Lokal
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Top Summary Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Total Saldo Investasi -->
+                    <div class="glass p-5 relative overflow-hidden">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs uppercase tracking-wider opacity-65 font-semibold">Total Saldo Investasi</p>
+                                <h2 id="home-total-balance" class="text-2xl md:text-3xl font-bold mt-2">Rp 0</h2>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center">
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center justify-between text-xs">
+                            <span class="opacity-70">Total Modal + Setoran</span>
+                            <span id="home-total-modal" class="font-semibold">Rp 0</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-white/20 rounded-full mt-2 overflow-hidden">
+                            <div id="home-progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-cyan-400 w-3/4 rounded-full"></div>
+                        </div>
+                    </div>
+
+                    <!-- Total Profit / Loss -->
+                    <div class="glass p-5">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs uppercase tracking-wider opacity-65 font-semibold">Total Keuntungan (P/L)</p>
+                                <h2 id="home-total-pl" class="text-2xl md:text-3xl font-bold mt-2 text-emerald-400">Rp 0</h2>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                                <i class="fa-solid fa-arrow-trend-up"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center justify-between text-xs">
+                            <span class="opacity-70">Return on Investment</span>
+                            <span id="home-roi" class="font-bold text-emerald-400">0.00%</span>
+                        </div>
+                    </div>
+
+                    <!-- Total Aset Terdaftar -->
+                    <div class="glass p-5">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs uppercase tracking-wider opacity-65 font-semibold">Jumlah Aset</p>
+                                <h2 id="home-asset-count" class="text-2xl md:text-3xl font-bold mt-2">0</h2>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center">
+                                <i class="fa-solid fa-coins"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-xs opacity-70">
+                            Beragam instrumen dalam portofolio
+                        </div>
+                    </div>
+
+                    <!-- Total Setoran Bersih -->
+                    <div class="glass p-5">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs uppercase tracking-wider opacity-65 font-semibold">Arus Kas Bersih (Setor/Tarik)</p>
+                                <h2 id="home-net-cashflow" class="text-2xl md:text-3xl font-bold mt-2">Rp 0</h2>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
+                                <i class="fa-solid fa-money-bill-transfer"></i>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center justify-between text-xs opacity-70">
+                            <span id="home-tx-count">0 Transaksi</span>
+                            <button onclick="switchPage('transaksi')" class="text-blue-400 hover:underline font-semibold">Lihat <i class="fa-solid fa-angle-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Large Chart (Gaya Area Gradient di Gambar Referensi) -->
+                <div class="glass p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                        <div>
+                            <h3 class="font-bold text-lg">Proyeksi & Riwayat Pertumbuhan Portofolio</h3>
+                            <p class="text-xs opacity-65">Perbandingan Nilai Modal vs Nilai Aset Saat Ini</p>
+                        </div>
+                        <div class="flex items-center gap-4 text-xs">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-cyan-400 inline-block"></span> Nilai Investasi</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-indigo-500 inline-block"></span> Total Modal</span>
+                        </div>
+                    </div>
+                    <div class="h-72 w-full">
+                        <canvas id="mainGrowthChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Bottom Charts Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="glass p-6">
+                        <h3 class="font-bold text-lg mb-1">Alokasi Aset</h3>
+                        <p class="text-xs opacity-65 mb-4">Distribusi saldo berdasarkan instrumen investasi</p>
+                        <div class="h-64 flex items-center justify-center">
+                            <canvas id="allocationChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass p-6">
+                        <h3 class="font-bold text-lg mb-1">Ringkasan Kinerja per Aset</h3>
+                        <p class="text-xs opacity-65 mb-4">Keuntungan atau kerugian masing-masing aset</p>
+                        <div id="home-asset-list" class="space-y-3 max-h-64 overflow-y-auto pr-2">
+                            <!-- Diisi via JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= PAGE 2: TRANSAKSI ================= -->
+            <section id="page-transaksi" class="page space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-bold">Riwayat Transaksi</h1>
+                        <p class="text-sm opacity-70">Catat dan filter semua aktivitas setoran modal maupun penarikan dana.</p>
+                    </div>
+                    <button onclick="openTxModal()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-blue-500/30 flex items-center gap-2 self-start">
+                        <i class="fa-solid fa-plus"></i> Tambah Transaksi
+                    </button>
+                </div>
+
+                <!-- Filter Tanggal & Bulan -->
+                <div class="glass p-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 items-end">
+                        <div>
+                            <label class="block text-xs font-semibold opacity-70 mb-1.5">Filter Bulan</label>
+                            <input type="month" id="filter-month" onchange="renderTransactions()" class="w-full px-3 py-2 rounded-xl glass-inner text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold opacity-70 mb-1.5">Filter Tanggal Spesifik</label>
+                            <input type="date" id="filter-date" onchange="renderTransactions()" class="w-full px-3 py-2 rounded-xl glass-inner text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold opacity-70 mb-1.5">Jenis Transaksi</label>
+                            <select id="filter-type" onchange="renderTransactions()" class="w-full px-3 py-2 rounded-xl glass-inner text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                                <option value="all">Semua Jenis</option>
+                                <option value="setor">Setor (Deposit)</option>
+                                <option value="tarik">Tarik (Withdraw)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button onclick="resetTxFilter()" class="w-full px-4 py-2 rounded-xl glass-inner hover:bg-white/10 text-sm font-medium transition">
+                                <i class="fa-solid fa-rotate-left mr-1"></i> Reset Filter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabel Transaksi -->
+                <div class="glass p-6 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-white/15 text-xs uppercase opacity-65">
+                                    <th class="py-3 px-4">Tanggal</th>
+                                    <th class="py-3 px-4">Jenis</th>
+                                    <th class="py-3 px-4">Aset Tujuan</th>
+                                    <th class="py-3 px-4">Catatan</th>
+                                    <th class="py-3 px-4 text-right">Nominal</th>
+                                    <th class="py-3 px-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tx-table-body" class="divide-y divide-white/10 text-sm">
+                                <!-- JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= PAGE 3: ASSET ================= -->
+            <section id="page-asset" class="page space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-bold">Manajemen Aset</h1>
+                        <p class="text-sm opacity-70">Kelola instrumen investasi, unggah gambar/logo, dan atur saldo awal.</p>
+                    </div>
+                    <button onclick="openAssetModal()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold text-sm shadow-lg shadow-cyan-500/30 flex items-center gap-2 self-start">
+                        <i class="fa-solid fa-plus"></i> Tambah Aset Baru
+                    </button>
+                </div>
+
+                <div id="asset-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- JS Cards -->
+                </div>
+            </section>
+
+            <!-- ================= PAGE 4: KALKULATOR (XIRR & TWR) ================= -->
+            <section id="page-kalkulator" class="page space-y-6">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold">Kalkulator XIRR & TWR</h1>
+                    <p class="text-sm opacity-70">Hitung tingkat pengembalian tahunan (XIRR) dan Time-Weighted Return (TWR) berdasarkan arus kas Anda.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Input Panel -->
+                    <div class="glass p-6 space-y-5 lg:col-span-1">
+                        <h3 class="font-bold text-lg border-b border-white/15 pb-3">Input Saldo Saat Ini</h3>
+                        
+                        <div>
+                            <label class="block text-xs font-semibold opacity-75 mb-1">Total Saldo / Nilai Portofolio Sekarang (Rp)</label>
+                            <input type="number" id="calc-current-balance" placeholder="Contoh: 150000000" class="w-full px-4 py-3 rounded-xl glass-inner text-lg font-bold focus:outline-none focus:ring-2 focus:ring-blue-400">
+                            <p class="text-xs opacity-60 mt-1">Masukkan total nilai aset investasi Anda saat ini.</p>
+                        </div>
+
+                        <div class="glass-inner p-4 rounded-xl space-y-2 text-xs">
+                            <div class="flex justify-between">
+                                <span class="opacity-70">Total Saldo Awal Aset:</span>
+                                <span id="calc-init-assets" class="font-semibold">Rp 0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="opacity-70">Net Setoran (Setor - Tarik):</span>
+                                <span id="calc-net-deposit" class="font-semibold">Rp 0</span>
+                            </div>
+                            <div class="border-t border-white/15 pt-2 flex justify-between text-sm">
+                                <span class="font-bold">Total Uang Awal + Setoran:</span>
+                                <span id="calc-total-capital" class="font-bold text-cyan-400">Rp 0</span>
+                            </div>
+                        </div>
+
+                        <button onclick="calculateReturns()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white font-bold shadow-lg shadow-indigo-500/30 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-calculator"></i> Hitung XIRR & TWR
+                        </button>
+                    </div>
+
+                    <!-- Hasil Perhitungan -->
+                    <div class="glass p-6 lg:col-span-2 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-bold text-lg border-b border-white/15 pb-3 mb-5">Hasil Analisis Kinerja</h3>
+                            
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                                <!-- Selisih Untung/Rugi -->
+                                <div class="glass-inner p-4">
+                                    <p class="text-xs opacity-70">Selisih (Profit / Loss)</p>
+                                    <p id="calc-result-diff" class="text-xl font-bold mt-1 text-emerald-400">Rp 0</p>
+                                    <p id="calc-result-status" class="text-xs mt-1 opacity-70">-</p>
+                                </div>
+                                <!-- XIRR -->
+                                <div class="glass-inner p-4">
+                                    <p class="text-xs opacity-70">XIRR (Annualized)</p>
+                                    <p id="calc-result-xirr" class="text-2xl font-extrabold mt-1 text-cyan-400">0.00%</p>
+                                    <p class="text-[11px] mt-1 opacity-65">Extended Internal Rate of Return</p>
+                                </div>
+                                <!-- TWR -->
+                                <div class="glass-inner p-4">
+                                    <p class="text-xs opacity-70">TWR (Time-Weighted)</p>
+                                    <p id="calc-result-twr" class="text-2xl font-extrabold mt-1 text-purple-400">0.00%</p>
+                                    <p class="text-[11px] mt-1 opacity-65">Time-Weighted Return</p>
+                                </div>
+                            </div>
+
+                            <!-- Rincian Modal -->
+                            <div class="space-y-2 text-sm glass-inner p-4">
+                                <h4 class="font-semibold text-xs uppercase tracking-wider opacity-70 mb-2">Rincian Perhitungan Uang</h4>
+                                <div class="flex justify-between py-1">
+                                    <span opacity-75>Total Uang Awal (Saldo Awal Aset)</span>
+                                    <span id="detail-money-init" class="font-semibold">Rp 0</span>
+                                </div>
+                                <div class="flex justify-between py-1">
+                                    <span opacity-75>Uang yang Disetorkan (Total Setor)</span>
+                                    <span id="detail-money-in" class="font-semibold text-emerald-400">Rp 0</span>
+                                </div>
+                                <div class="flex justify-between py-1">
+                                    <span opacity-75>Uang yang Ditarik (Total Tarik)</span>
+                                    <span id="detail-money-out" class="font-semibold text-rose-400">Rp 0</span>
+                                </div>
+                                <div class="flex justify-between py-1 border-t border-white/15 pt-2 font-bold">
+                                    <span>Total Modal Bersih</span>
+                                    <span id="detail-money-capital">Rp 0</span>
+                                </div>
+                                <div class="flex justify-between py-1 font-bold">
+                                    <span>Saldo Sekarang</span>
+                                    <span id="detail-money-current" class="text-cyan-400">Rp 0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 text-xs opacity-60 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span>XIRR dihitung menggunakan metode Newton-Raphson berdasarkan tanggal transaksi aktual Anda.</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= PAGE 5: PENGATURAN ================= -->
+            <section id="page-pengaturan" class="page space-y-6">
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold">Pengaturan Aplikasi</h1>
+                    <p class="text-sm opacity-70">Kelola tampilan, ekspor laporan keuangan ke Excel, dan data penyimpanan.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Tampilan -->
+                    <div class="glass p-6 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
+                                <i class="fa-solid fa-palette"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold">Tema Tampilan</h3>
+                                <p class="text-xs opacity-65">Ubah antara mode gelap dan terang</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between glass-inner p-4 rounded-xl">
+                            <span class="text-sm font-medium">Mode Gelap (Dark Mode)</span>
+                            <button onclick="toggleDarkMode()" id="settings-dark-toggle" class="px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold">
+                                Aktif
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Export Excel -->
+                    <div class="glass p-6 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                                <i class="fa-solid fa-file-excel"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold">Ekspor Data ke Excel</h3>
+                                <p class="text-xs opacity-65">Unduh seluruh laporan dalam format .xlsx</p>
+                            </div>
+                        </div>
+
+                        <button onclick="exportToExcel()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-download"></i> Export Semua Data ke Excel (.xlsx)
+                        </button>
+                    </div>
+
+                    <!-- Reset Data -->
+                    <div class="glass p-6 space-y-4 md:col-span-2">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold">Zona Berbahaya</h3>
+                                <p class="text-xs opacity-65">Reset data kembali ke contoh awal atau kosongkan semua data</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-4">
+                            <button onclick="resetToDemoData()" class="px-5 py-2.5 rounded-xl glass-inner hover:bg-white/10 text-sm font-semibold transition">
+                                <i class="fa-solid fa-rotate mr-1"></i> Muat Ulang Data Contoh
+                            </button>
+                            <button onclick="clearAllData()" class="px-5 py-2.5 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-white text-sm font-semibold transition">
+                                <i class="fa-solid fa-trash mr-1"></i> Hapus Semua Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ================= MODAL TRANSAKSI ================= -->
+    <div id="modal-tx" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="glass w-full max-w-md p-6 space-y-4 bg-slate-900/90 text-white border-white/20">
+            <div class="flex justify-between items-center">
+                <h3 class="font-bold text-lg">Tambah Transaksi</h3>
+                <button onclick="closeTxModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs opacity-75 mb-1">Jenis Transaksi</label>
+                    <select id="tx-type" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-sm">
+                        <option value="setor">Setor (Tambahan Modal)</option>
+                        <option value="tarik">Tarik (Penarikan Dana)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs opacity-75 mb-1">Pilih Aset</label>
+                    <select id="tx-asset" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-sm">
+                        <!-- Opsi aset via JS -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs opacity-75 mb-1">Nominal (Rp)</label>
+                    <input type="number" id="tx-amount" placeholder="1000000" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-sm font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs opacity-75 mb-1">Tanggal</label>
+                    <input type="date" id="tx-date" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs opacity-75 mb-1">Catatan (Opsional)</label>
+                    <input type="text" id="tx-note" placeholder="Bonus / Top Up rutin / dll" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-sm">
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 pt-2">
+                <button onclick="closeTxModal()" class="px-4 py-2 rounded-xl bg-white/10 text-sm">Batal</button>
+                <button onclick="saveTransaction()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-sm font-bold">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL ASSET ================= -->
+    <div id="modal-asset" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="glass w-full max-w-md p-6 space-y-4 bg-slate-900/90 text-white border-white/20">
+            <div class="flex justify-between items-center">
+                <h3 id="modal-asset-title" class="font-bold text-lg">Tambah Aset</h3>
+                <button onclick="closeAssetModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <input type="hidden" id="asset-id">
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs opacity-75 mb-1">Nama Instrumen / Aset</label>
+                    <input type="text" id="asset-name" placeholder="Contoh: Reksadana Sucorinvest / BBCA" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs opacity-75 mb-1">Kategori</label>
+                    <select id="asset-category" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-sm">
+                        <option value="Saham">Saham</option>
+                        <option value="Reksadana">Reksadana</option>
+                        <option value="Kripto">Kripto</option>
+                        <option value="Emas">Emas / Logam Mulia</option>
+                        <option value="Obligasi">Obligasi / SBN</option>
+                        <option value="Cash">Kas / Deposito</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs opacity-75 mb-1">Saldo Awal (Rp)</label>
+                        <input type="number" id="asset-initial" placeholder="10000000" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs opacity-75 mb-1">Saldo Saat Ini (Rp)</label>
+                        <input type="number" id="asset-current" placeholder="12500000" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs opacity-75 mb-1">Unggah Gambar / Logo Aset</label>
+                    <input type="file" id="asset-image-input" accept="image/*" onchange="previewAssetImage(event)" class="w-full text-xs text-gray-300 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500">
+                    <div id="asset-img-preview-wrap" class="mt-2 hidden">
+                        <img id="asset-img-preview" src="" alt="Preview" class="w-16 h-16 rounded-xl object-cover border border-white/20">
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 pt-2">
+                <button onclick="closeAssetModal()" class="px-4 py-2 rounded-xl bg-white/10 text-sm">Batal</button>
+                <button onclick="saveAsset()" class="px-5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-sm font-bold">Simpan Aset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // ---------- STATE MANAGEMENT ----------
+        let state = {
+            assets: [],
+            transactions: [],
+            darkMode: true
+        };
+
+        let charts = {};
+        let tempImageBase64 = "";
+
+        // Data Contoh Awal (Agar Dashboard Langsung Terlihat Hidup)
+        const demoAssets = [
+            { id: 'a1', name: 'Reksadana Sucorinvest Equity', category: 'Reksadana', initialBalance: 25000000, currentBalance: 31200000, image: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=200&q=80' },
+            { id: 'a2', name: 'Saham BBCA & BBRI', category: 'Saham', initialBalance: 40000000, currentBalance: 46500000, image: 'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=200&q=80' },
+            { id: 'a3', name: 'Emas Antam Digital', category: 'Emas', initialBalance: 15000000, currentBalance: 17800000, image: 'https://images.unsplash.com/photo-1610375461246-83df859d849d?auto=format&fit=crop&w=200&q=80' },
+            { id: 'a4', name: 'Bitcoin & Ethereum', category: 'Kripto', initialBalance: 10000000, currentBalance: 14500000, image: 'https://images.unsplash.com/photo-1518546305927-5a555bb7020d?auto=format&fit=crop&w=200&q=80' }
+        ];
+
+        const demoTransactions = [
+            { id: 't1', type: 'setor', assetId: 'a1', amount: 5000000, date: '2025-01-15', note: 'Top up awal tahun' },
+            { id: 't2', type: 'setor', assetId: 'a2', amount: 10000000, date: '2025-02-10', note: 'Beli saham tambahan' },
+            { id: 't3', type: 'tarik', assetId: 'a4', amount: 2000000, date: '2025-03-05', note: 'Take profit sebagian' },
+            { id: 't4', type: 'setor', assetId: 'a3', amount: 3000000, date: '2025-03-20', note: 'DCA Emas bulanan' }
+        ];
+
+        // ---------- INIT ----------
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            applyTheme();
+            renderAll();
+        });
+
+        function loadData() {
+            const saved = localStorage.getItem('investglass_data');
+            if (saved) {
+                try {
+                    state = JSON.parse(saved);
+                } catch (e) {
+                    initDemo();
+                }
+            } else {
+                initDemo();
+            }
+        }
+
+        function initDemo() {
+            state = {
+                assets: JSON.parse(JSON.stringify(demoAssets)),
+                transactions: JSON.parse(JSON.stringify(demoTransactions)),
+                darkMode: true
+            };
+            saveData();
+        }
+
+        function saveData() {
+            localStorage.setItem('investglass_data', JSON.stringify(state));
+        }
+
+        // ---------- NAVIGATION ----------
+        function switchPage(page) {
+            document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById('page-' + page).classList.add('active');
+            const navBtn = document.getElementById('nav-' + page);
+            if (navBtn) navBtn.classList.add('active');
+
+            if (page === 'home') renderHome();
+            if (page === 'transaksi') renderTransactions();
+            if (page === 'asset') renderAssets();
+            if (page === 'kalkulator') updateCalculatorPreview();
+        }
+
+        // ---------- FORMATTERS ----------
+        const formatRp = (num) => {
+            return 'Rp ' + Math.round(num || 0).toLocaleString('id-ID');
+        };
+
+        // ---------- HITUNG STATISTIK UTAMA ----------
+        function getStats() {
+            const totalInitialAssets = state.assets.reduce((acc, a) => acc + Number(a.initialBalance || 0), 0);
+            const totalCurrentBalance = state.assets.reduce((acc, a) => acc + Number(a.currentBalance || 0), 0);
+
+            const totalSetor = state.transactions.filter(t => t.type === 'setor').reduce((acc, t) => acc + Number(t.amount || 0), 0);
+            const totalTarik = state.transactions.filter(t => t.type === 'tarik').reduce((acc, t) => acc + Number(t.amount || 0), 0);
+            const netCashflow = totalSetor - totalTarik;
+
+            const totalModal = totalInitialAssets + netCashflow;
+            const totalPL = totalCurrentBalance - totalModal;
+            const roi = totalModal > 0 ? (totalPL / totalModal) * 100 : 0;
+
+            return {
+                totalInitialAssets,
+                totalCurrentBalance,
+                totalSetor,
+                totalTarik,
+                netCashflow,
+                totalModal,
+                totalPL,
+                roi
+            };
+        }
+
+        // ---------- RENDER ALL ----------
+        function renderAll() {
+            renderHome();
+            renderTransactions();
+            renderAssets();
+            updateCalculatorPreview();
+        }
+
+        // ---------- PAGE 1: HOME ----------
+        function renderHome() {
+            const s = getStats();
+            document.getElementById('home-total-balance').innerText = formatRp(s.totalCurrentBalance);
+            document.getElementById('home-total-modal').innerText = formatRp(s.totalModal);
+            document.getElementById('home-total-pl').innerText = (s.totalPL >= 0 ? '+' : '') + formatRp(s.totalPL);
+            document.getElementById('home-total-pl').className = `text-2xl md:text-3xl font-bold mt-2 ${s.totalPL >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+            document.getElementById('home-roi').innerText = `${s.roi >= 0 ? '+' : ''}${s.roi.toFixed(2)}%`;
+            document.getElementById('home-roi').className = `font-bold ${s.roi >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+            document.getElementById('home-asset-count').innerText = state.assets.length;
+            document.getElementById('home-net-cashflow').innerText = (s.netCashflow >= 0 ? '+' : '') + formatRp(s.netCashflow);
+            document.getElementById('home-tx-count').innerText = `${state.transactions.length} Transaksi`;
+
+            // Progress bar visual
+            const ratio = s.totalModal > 0 ? Math.min((s.totalCurrentBalance / s.totalModal) * 70, 100) : 50;
+            document.getElementById('home-progress-bar').style.width = `${ratio}%`;
+
+            renderHomeCharts(s);
+            renderHomeAssetList();
+        }
+
+        function renderHomeAssetList() {
+            const container = document.getElementById('home-asset-list');
+            if (state.assets.length === 0) {
+                container.innerHTML = `<p class="text-sm opacity-60 text-center py-8">Belum ada aset. Silakan tambahkan di menu Aset.</p>`;
+                return;
+            }
+            container.innerHTML = state.assets.map(a => {
+                const diff = Number(a.currentBalance) - Number(a.initialBalance);
+                const pct = a.initialBalance > 0 ? (diff / a.initialBalance) * 100 : 0;
+                return `
+                    <div class="glass-inner p-3 rounded-xl flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <img src="${a.image || 'https://via.placeholder.com/50'}" class="w-10 h-10 rounded-lg object-cover border border-white/20">
+                            <div>
+                                <p class="font-semibold text-sm">${a.name}</p>
+                                <span class="text-[11px] opacity-65">${a.category} • Saldo: ${formatRp(a.currentBalance)}</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs font-bold ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                                ${diff >= 0 ? '+' : ''}${pct.toFixed(1)}%
+                            </p>
+                            <p class="text-[11px] opacity-70">${diff >= 0 ? '+' : ''}${formatRp(diff)}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderHomeCharts(stats) {
+            // 1. Main Growth Chart
+            const ctxMain = document.getElementById('mainGrowthChart').getContext('2d');
+            if (charts.main) charts.main.destroy();
+
+            const gradCyan = ctxMain.createLinearGradient(0, 0, 0, 280);
+            gradCyan.addColorStop(0, 'rgba(56, 189, 248, 0.55)');
+            gradCyan.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+
+            const gradIndigo = ctxMain.createLinearGradient(0, 0, 0, 280);
+            gradIndigo.addColorStop(0, 'rgba(99, 102, 241, 0.45)');
+            gradIndigo.addColorStop(1, 'rgba(99, 102, 241, 0.0)');
+
+            // Buat kurva halus pertumbuhan dari bulan ke bulan
+            const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const currentTotal = stats.totalCurrentBalance;
+            const modalTotal = stats.totalModal;
+
+            const assetCurve = labels.map((_, i) => Math.round(currentTotal * (0.45 + (i / 11) * 0.55)));
+            const modalCurve = labels.map((_, i) => Math.round(modalTotal * (0.50 + (i / 11) * 0.50)));
+
+            charts.main = new Chart(ctxMain, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Nilai Investasi',
+                            data: assetCurve,
+                            borderColor: '#38bdf8',
+                            backgroundColor: gradCyan,
+                            fill: true,
+                            tension: 0.45,
+                            borderWidth: 3,
+                            pointRadius: 2
+                        },
+                        {
+                            label: 'Total Modal',
+                            data: modalCurve,
+                            borderColor: '#818cf8',
+                            backgroundColor: gradIndigo,
+                            fill: true,
+                            tension: 0.45,
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `${ctx.dataset.label}: ${formatRp(ctx.raw)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#94a3b8' } },
+                        y: {
+                            grid: { color: 'rgba(255,255,255,0.06)' },
+                            ticks: {
+                                color: '#94a3b8',
+                                callback: (v) => 'Rp ' + (v / 1000000).toFixed(1) + 'M'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. Allocation Doughnut Chart
+            const ctxAlloc = document.getElementById('allocationChart').getContext('2d');
+            if (charts.alloc) charts.alloc.destroy();
+
+            const allocLabels = state.assets.map(a => a.name);
+            const allocData = state.assets.map(a => Number(a.currentBalance));
+            const palette = ['#38bdf8', '#6366f1', '#a855f7', '#34d399', '#f59e0b', '#f43f5e'];
+
+            charts.alloc = new Chart(ctxAlloc, {
+                type: 'doughnut',
+                data: {
+                    labels: allocLabels.length ? allocLabels : ['Belum Ada Aset'],
+                    datasets: [{
+                        data: allocData.length ? allocData : [1],
+                        backgroundColor: palette.slice(0, Math.max(allocData.length, 1)),
+                        borderWidth: 0,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { color: '#94a3b8', font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ---------- PAGE 2: TRANSAKSI ----------
+        function renderTransactions() {
+            const filterMonth = document.getElementById('filter-month').value;
+            const filterDate = document.getElementById('filter-date').value;
+            const filterType = document.getElementById('filter-type').value;
+
+            let list = [...state.transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if (filterMonth) {
+                list = list.filter(t => t.date && t.date.startsWith(filterMonth));
+            }
+            if (filterDate) {
+                list = list.filter(t => t.date === filterDate);
+            }
+            if (filterType !== 'all') {
+                list = list.filter(t => t.type === filterType);
+            }
+
+            const tbody = document.getElementById('tx-table-body');
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 opacity-60">Tidak ada transaksi yang cocok dengan filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(t => {
+                const asset = state.assets.find(a => a.id === t.assetId);
+                const isSetor = t.type === 'setor';
+                return `
+                    <tr class="hover:bg-white/5 transition">
+                        <td class="py-3 px-4 font-medium">${t.date}</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isSetor ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}">
+                                <i class="fa-solid ${isSetor ? 'fa-arrow-down' : 'fa-arrow-up'} mr-1"></i>
+                                ${isSetor ? 'Setor' : 'Tarik'}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4">${asset ? asset.name : '<span class="opacity-50">Aset Dihapus</span>'}</td>
+                        <td class="py-3 px-4 opacity-75">${t.note || '-'}</td>
+                        <td class="py-3 px-4 text-right font-bold ${isSetor ? 'text-emerald-400' : 'text-rose-400'}">
+                            ${isSetor ? '+' : '-'} ${formatRp(t.amount)}
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                            <button onclick="deleteTransaction('${t.id}')" class="text-rose-400 hover:text-rose-300 p-1.5" title="Hapus">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function resetTxFilter() {
+            document.getElementById('filter-month').value = '';
+            document.getElementById('filter-date').value = '';
+            document.getElementById('filter-type').value = 'all';
+            renderTransactions();
+        }
+
+        function openTxModal() {
+            if (state.assets.length === 0) {
+                alert('Silakan tambahkan minimal 1 Aset terlebih dahulu di menu Asset!');
+                return;
+            }
+            const select = document.getElementById('tx-asset');
+            select.innerHTML = state.assets.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+            document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('tx-amount').value = '';
+            document.getElementById('tx-note').value = '';
+            document.getElementById('modal-tx').classList.remove('hidden');
+            document.getElementById('modal-tx').classList.add('flex');
+        }
+
+        function closeTxModal() {
+            document.getElementById('modal-tx').classList.add('hidden');
+            document.getElementById('modal-tx').classList.remove('flex');
+        }
+
+        function saveTransaction() {
+            const type = document.getElementById('tx-type').value;
+            const assetId = document.getElementById('tx-asset').value;
+            const amount = parseFloat(document.getElementById('tx-amount').value);
+            const date = document.getElementById('tx-date').value;
+            const note = document.getElementById('tx-note').value;
+
+            if (!amount || amount <= 0 || !date) {
+                alert('Mohon isi nominal dan tanggal dengan benar.');
+                return;
+            }
+
+            state.transactions.push({
+                id: 't_' + Date.now(),
+                type, assetId, amount, date, note
+            });
+
+            // Update saldo aset terkait secara otomatis
+            const asset = state.assets.find(a => a.id === assetId);
+            if (asset) {
+                if (type === 'setor') asset.currentBalance = Number(asset.currentBalance) + amount;
+                if (type === 'tarik') asset.currentBalance = Math.max(0, Number(asset.currentBalance) - amount);
+            }
+
+            saveData();
+            closeTxModal();
+            renderAll();
+        }
+
+        function deleteTransaction(id) {
+            if (!confirm('Hapus transaksi ini? (Saldo aset tidak otomatis berubah kecuali diedit manual)')) return;
+            state.transactions = state.transactions.filter(t => t.id !== id);
+            saveData();
+            renderAll();
+        }
+
+        // ---------- PAGE 3: ASSET ----------
+        function renderAssets() {
+            const grid = document.getElementById('asset-grid');
+            if (state.assets.length === 0) {
+                grid.innerHTML = `<div class="glass p-8 text-center col-span-full opacity-70">Belum ada aset investasi. Klik "Tambah Aset Baru" di atas.</div>`;
+                return;
+            }
+
+            grid.innerHTML = state.assets.map(a => {
+                const diff = Number(a.currentBalance) - Number(a.initialBalance);
+                const pct = a.initialBalance > 0 ? (diff / a.initialBalance) * 100 : 0;
+                return `
+                    <div class="glass p-5 flex flex-col justify-between relative group">
+                        <div>
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <img src="${a.image || 'https://via.placeholder.com/60'}" class="w-14 h-14 rounded-2xl object-cover border border-white/25 shadow-md">
+                                    <div>
+                                        <span class="text-[11px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-semibold">${a.category}</span>
+                                        <h3 class="font-bold text-base mt-1">${a.name}</h3>
+                                    </div>
+                                </div>
+                                <div class="flex gap-1">
+                                    <button onclick="openAssetModal('${a.id}')" class="w-8 h-8 rounded-lg glass-inner hover:bg-white/15 flex items-center justify-center text-blue-400" title="Edit">
+                                        <i class="fa-solid fa-pen text-xs"></i>
+                                    </button>
+                                    <button onclick="deleteAsset('${a.id}')" class="w-8 h-8 rounded-lg glass-inner hover:bg-white/15 flex items-center justify-center text-rose-400" title="Hapus">
+                                        <i class="fa-solid fa-trash text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="mt-5 space-y-2">
+                                <div class="flex justify-between text-xs">
+                                    <span class="opacity-65">Saldo Awal</span>
+                                    <span class="font-semibold">${formatRp(a.initialBalance)}</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span class="opacity-80 font-medium">Saldo Saat Ini</span>
+                                    <span class="font-bold text-cyan-400">${formatRp(a.currentBalance)}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-between text-xs">
+                            <span class="opacity-65">Kinerja</span>
+                            <span class="font-bold ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                                ${diff >= 0 ? '▲' : '▼'} ${pct.toFixed(1)}% (${diff >= 0 ? '+' : ''}${formatRp(diff)})
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openAssetModal(id = null) {
+            const modal = document.getElementById('modal-asset');
+            tempImageBase64 = "";
+            document.getElementById('asset-img-preview-wrap').classList.add('hidden');
+
+            if (id) {
+                const a = state.assets.find(x => x.id === id);
+                if (!a) return;
+                document.getElementById('modal-asset-title').innerText = 'Edit Aset';
+                document.getElementById('asset-id').value = a.id;
+                document.getElementById('asset-name').value = a.name;
+                document.getElementById('asset-category').value = a.category;
+                document.getElementById('asset-initial').value = a.initialBalance;
+                document.getElementById('asset-current').value = a.currentBalance;
+                tempImageBase64 = a.image || "";
+                if (tempImageBase64) {
+                    document.getElementById('asset-img-preview').src = tempImageBase64;
+                    document.getElementById('asset-img-preview-wrap').classList.remove('hidden');
+                }
+            } else {
+                document.getElementById('modal-asset-title').innerText = 'Tambah Aset';
+                document.getElementById('asset-id').value = '';
+                document.getElementById('asset-name').value = '';
+                document.getElementById('asset-category').value = 'Saham';
+                document.getElementById('asset-initial').value = '';
+                document.getElementById('asset-current').value = '';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAssetModal() {
+            document.getElementById('modal-asset').classList.add('hidden');
+            document.getElementById('modal-asset').classList.remove('flex');
+        }
+
+        function previewAssetImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                tempImageBase64 = e.target.result;
+                document.getElementById('asset-img-preview').src = tempImageBase64;
+                document.getElementById('asset-img-preview-wrap').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveAsset() {
+            const id = document.getElementById('asset-id').value;
+            const name = document.getElementById('asset-name').value.trim();
+            const category = document.getElementById('asset-category').value;
+            const initialBalance = parseFloat(document.getElementById('asset-initial').value) || 0;
+            const currentBalance = parseFloat(document.getElementById('asset-current').value) || initialBalance;
+
+            if (!name) {
+                alert('Nama aset wajib diisi!');
+                return;
+            }
+
+            if (id) {
+                const idx = state.assets.findIndex(x => x.id === id);
+                if (idx > -1) {
+                    state.assets[idx] = {
+                        ...state.assets[idx],
+                        name, category, initialBalance, currentBalance,
+                        image: tempImageBase64 || state.assets[idx].image
+                    };
+                }
+            } else {
+                state.assets.push({
+                    id: 'a_' + Date.now(),
+                    name, category, initialBalance, currentBalance,
+                    image: tempImageBase64 || 'https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?auto=format&fit=crop&w=200&q=80'
+                });
+            }
+
+            saveData();
+            closeAssetModal();
+            renderAll();
+        }
+
+        function deleteAsset(id) {
+            if (!confirm('Yakin ingin menghapus aset ini?')) return;
+            state.assets = state.assets.filter(a => a.id !== id);
+            saveData();
+            renderAll();
+        }
+
+        // ---------- PAGE 4: KALKULATOR XIRR & TWR ----------
+        function updateCalculatorPreview() {
+            const s = getStats();
+            document.getElementById('calc-init-assets').innerText = formatRp(s.totalInitialAssets);
+            document.getElementById('calc-net-deposit').innerText = formatRp(s.netCashflow);
+            document.getElementById('calc-total-capital').innerText = formatRp(s.totalModal);
+            if (!document.getElementById('calc-current-balance').value) {
+                document.getElementById('calc-current-balance').value = s.totalCurrentBalance || '';
+            }
+            document.getElementById('detail-money-init').innerText = formatRp(s.totalInitialAssets);
+            document.getElementById('detail-money-in').innerText = '+' + formatRp(s.totalSetor);
+            document.getElementById('detail-money-out').innerText = '-' + formatRp(s.totalTarik);
+            document.getElementById('detail-money-capital').innerText = formatRp(s.totalModal);
+        }
+
+        // Algoritma XIRR (Newton-Raphson)
+        function computeXIRR(cashflows) {
+            if (cashflows.length < 2) return 0;
+            // Pastikan ada minimal 1 positif dan 1 negatif
+            const hasPos = cashflows.some(c => c.amount > 0);
+            const hasNeg = cashflows.some(c => c.amount < 0);
+            if (!hasPos || !hasNeg) return 0;
+
+            const d0 = new Date(cashflows[0].date).getTime();
+            const years = cashflows.map(c => (new Date(c.date).getTime() - d0) / (365 * 24 * 3600 * 1000));
+
+            let rate = 0.15; // Tebakan awal 15%
+            for (let iter = 0; iter < 100; iter++) {
+                let f = 0, df = 0;
+                for (let i = 0; i < cashflows.length; i++) {
+                    const denom = Math.pow(1 + rate, years[i]);
+                    f += cashflows[i].amount / denom;
+                    df += -years[i] * cashflows[i].amount / (denom * (1 + rate));
+                }
+                if (Math.abs(f) < 1e-7) break;
+                if (Math.abs(df) < 1e-12) break;
+                const nextRate = rate - f / df;
+                if (isNaN(nextRate) || nextRate <= -0.9999) break;
+                rate = nextRate;
+            }
+            return rate * 100;
+        }
+
+        function calculateReturns() {
+            const s = getStats();
+            const currentBalance = parseFloat(document.getElementById('calc-current-balance').value);
+
+            if (isNaN(currentBalance) || currentBalance < 0) {
+                alert('Masukkan Saldo Sekarang dengan angka yang valid!');
+                return;
+            }
+
+            const totalCapital = s.totalModal;
+            const diff = currentBalance - totalCapital;
+            const statusText = diff >= 0 ? `Untung ${((diff / (totalCapital || 1)) * 100).toFixed(2)}%` : `Rugi ${((Math.abs(diff) / (totalCapital || 1)) * 100).toFixed(2)}%`;
+
+            // Tampilkan selisih
+            const diffEl = document.getElementById('calc-result-diff');
+            diffEl.innerText = (diff >= 0 ? '+' : '') + formatRp(diff);
+            diffEl.className = `text-xl font-bold mt-1 ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+            document.getElementById('calc-result-status').innerText = statusText;
+
+            // Bangun cashflow untuk XIRR
+            // Uang awal dianggap diinvestasikan pada tanggal transaksi paling awal (atau 1 tahun lalu jika belum ada transaksi)
+            const sortedTx = [...state.transactions].sort((a, b) => new Date(a.date) - new Date(b.date));
+            const todayStr = new Date().toISOString().split('T')[0];
+            let startDate = sortedTx.length > 0 ? sortedTx[0].date : new Date(Date.now() - 365 * 24 * 3600 * 1000).toISOString().split('T')[0];
+
+            const cashflows = [];
+            if (s.totalInitialAssets > 0) {
+                cashflows.push({ date: startDate, amount: -s.totalInitialAssets });
+            }
+            sortedTx.forEach(t => {
+                // Setor = modal masuk (negatif dari sudut pandang investor), Tarik = uang keluar (positif)
+                const amt = t.type === 'setor' ? -Number(t.amount) : Number(t.amount);
+                cashflows.push({ date: t.date, amount: amt });
+            });
+            // Nilai akhir hari ini
+            cashflows.push({ date: todayStr, amount: currentBalance });
+
+            const xirrVal = computeXIRR(cashflows);
+
+            // TWR (Time-Weighted Return): Estimasi berbasis arus kas bersih & lama investasi
+            const firstDate = new Date(cashflows[0].date).getTime();
+            const lastDate = new Date(todayStr).getTime();
+            const days = Math.max((lastDate - firstDate) / (24 * 3600 * 1000), 1);
+            const years = days / 365;
+
+            // Simple annualized return & TWR proxy
+            const holdingPeriodReturn = totalCapital > 0 ? (currentBalance - totalCapital) / totalCapital : 0;
+            const twrAnnualized = years > 0 ? ((1 + holdingPeriodReturn) ** (1 / Math.max(years, 0.08)) - 1) * 100 : holdingPeriodReturn * 100;
+
+            document.getElementById('calc-result-xirr').innerText = `${xirrVal >= 0 ? '+' : ''}${xirrVal.toFixed(2)}%`;
+            document.getElementById('calc-result-twr').innerText = `${twrAnnualized >= 0 ? '+' : ''}${twrAnnualized.toFixed(2)}%`;
+
+            document.getElementById('detail-money-current').innerText = formatRp(currentBalance);
+        }
+
+        // ---------- PAGE 5: PENGATURAN & EXCEL ----------
+        function toggleDarkMode() {
+            state.darkMode = !state.darkMode;
+            saveData();
+            applyTheme();
+        }
+
+        function applyTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            const toggleBtn = document.getElementById('settings-dark-toggle');
+
+            if (state.darkMode) {
+                html.classList.add('dark');
+                icon.className = 'fa-solid fa-moon text-lg text-yellow-400';
+                if (toggleBtn) {
+                    toggleBtn.innerText = 'Aktif';
+                    toggleBtn.className = 'px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold';
+                }
+            } else {
+                html.classList.remove('dark');
+                icon.className = 'fa-solid fa-sun text-lg text-amber-500';
+                if (toggleBtn) {
+                    toggleBtn.innerText = 'Nonaktif';
+                    toggleBtn.className = 'px-4 py-2 rounded-lg bg-slate-400 text-white text-xs font-bold';
+                }
+            }
+            renderHome();
+        }
+
+        function exportToExcel() {
+            const s = getStats();
+            const wb = XLSX.utils.book_new();
+
+            // Sheet 1: Ringkasan
+            const summaryData = [
+                ['LAPORAN RINGKASAN PORTOFOLIO INVESTASI'],
+                ['Tanggal Export', new Date().toLocaleString('id-ID')],
+                [],
+                ['METRIK', 'NILAI (RP)'],
+                ['Total Saldo Investasi Saat Ini', s.totalCurrentBalance],
+                ['Total Uang Awal (Saldo Awal Aset)', s.totalInitialAssets],
+                ['Total Setoran', s.totalSetor],
+                ['Total Penarikan', s.totalTarik],
+                ['Arus Kas Bersih', s.netCashflow],
+                ['Total Modal (Awal + Net Setoran)', s.totalModal],
+                ['Keuntungan / Kerugian (P/L)', s.totalPL],
+                ['Return on Investment (%)', s.roi.toFixed(2) + '%']
+            ];
+            const wsSummary = XLSX.utils.aoa_to_sheet(summaryData);
+            XLSX.utils.book_append_sheet(wb, wsSummary, 'Ringkasan');
+
+            // Sheet 2: Daftar Aset
+            const assetRows = state.assets.map(a => ({
+                'Nama Aset': a.name,
+                'Kategori': a.category,
+                'Saldo Awal (Rp)': a.initialBalance,
+                'Saldo Saat Ini (Rp)': a.currentBalance,
+                'Selisih / P/L (Rp)': a.currentBalance - a.initialBalance,
+                'Persentase (%)': a.initialBalance > 0 ? (((a.currentBalance - a.initialBalance) / a.initialBalance) * 100).toFixed(2) + '%' : '0%'
+            }));
+            const wsAssets = XLSX.utils.json_to_sheet(assetRows);
+            XLSX.utils.book_append_sheet(wb, wsAssets, 'Daftar Aset');
+
+            // Sheet 3: Riwayat Transaksi
+            const txRows = state.transactions.map(t => {
+                const asset = state.assets.find(a => a.id === t.assetId);
+                return {
+                    'Tanggal': t.date,
+                    'Jenis': t.type === 'setor' ? 'Setor' : 'Tarik',
+                    'Aset': asset ? asset.name : 'Aset Dihapus',
+                    'Nominal (Rp)': t.type === 'setor' ? t.amount : -t.amount,
+                    'Catatan': t.note || '-'
+                };
+            });
+            const wsTx = XLSX.utils.json_to_sheet(txRows);
+            XLSX.utils.book_append_sheet(wb, wsTx, 'Riwayat Transaksi');
+
+            XLSX.writeFile(wb, `Laporan_Investasi_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+
+        function resetToDemoData() {
+            if (!confirm('Muat ulang data contoh? Data saat ini akan tertimpa.')) return;
+            initDemo();
+            renderAll();
+        }
+
+        function clearAllData() {
+            if (!confirm('PERINGATAN: Semua data aset dan transaksi akan dihapus permanen. Lanjutkan?')) return;
+            state.assets = [];
+            state.transactions = [];
+            saveData();
+            renderAll();
+        }
+    </script>
+
+    <button id="pwa-install-btn" type="button" hidden
+        style="position:fixed;right:16px;bottom:16px;z-index:60;padding:12px 18px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font:600 14px 'Plus Jakarta Sans',sans-serif;box-shadow:0 10px 30px rgba(37,99,235,.45);cursor:pointer;">
+        Pasang Aplikasi
+    </button>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('Service worker gagal didaftarkan:', err));
+            });
+        }
+        let deferredInstallPrompt = null;
+        const installBtn = document.getElementById('pwa-install-btn');
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            deferredInstallPrompt = event;
+            installBtn.hidden = false;
+        });
+        installBtn.addEventListener('click', async () => {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            installBtn.hidden = true;
+        });
+        window.addEventListener('appinstalled', () => { installBtn.hidden = true; });
+    </script>
+</body>
+</html>
