@@ -1,4 +1,4 @@
-const CACHE_NAME = 'investglass-v1';
+const CACHE_NAME = 'investglass-v2';
 const APP_SHELL = [
   './',
   './index.html',
