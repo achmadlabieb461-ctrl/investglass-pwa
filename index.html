@@ -4,18 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>InvestGlass - Dashboard Investasi</title>
-    <!-- PWA -->
-    <meta name="description" content="InvestGlass - dashboard untuk mengatur aset, transaksi, target alokasi, dan kinerja investasi.">
-    <meta name="theme-color" content="#172554">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="InvestGlass">
-    <link rel="manifest" href="manifest.json">
-    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js -->
@@ -267,32 +255,6 @@
 
         .tx-row-clickable { cursor: pointer; transition: background 0.18s ease; }
         .tx-row-clickable:hover { background: rgba(56, 189, 248, 0.12); }
-
-        .warn-box {
-            background: rgba(245, 158, 11, 0.16);
-            border: 1px solid rgba(245, 158, 11, 0.45);
-            color: #fbbf24;
-            border-radius: 12px;
-            padding: 10px 12px;
-            font-size: 12px;
-            margin-top: 12px;
-        }
-        html:not(.dark) .warn-box { color: #92400e; background: rgba(251, 191, 36, 0.25); }
-        .warn-box-danger {
-            background: rgba(244, 63, 94, 0.16);
-            border: 1px solid rgba(244, 63, 94, 0.45);
-            color: #fb7185;
-        }
-        html:not(.dark) .warn-box-danger { color: #9f1239; background: rgba(251, 113, 133, 0.22); }
-        .ok-box {
-            background: rgba(16, 185, 129, 0.16);
-            border: 1px solid rgba(16, 185, 129, 0.45);
-            color: #34d399;
-            border-radius: 12px;
-            padding: 10px 12px;
-            font-size: 12px;
-        }
-        html:not(.dark) .ok-box { color: #065f46; background: rgba(52, 211, 153, 0.22); }
     </style>
 </head>
 <body class="antialiased selection:bg-blue-500 selection:text-white">
@@ -340,11 +302,10 @@
 
             <!-- ================= PAGE 1: HOME ================= -->
             <section id="page-home" class="page active space-y-6">
-                <!-- Header + Quick Buttons STOR & TARIK -->
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                         <h1 class="text-2xl md:text-3xl font-bold tracking-tight">Dashboard Investasi</h1>
-                        <p class="text-sm opacity-70">Pantau pertumbuhan aset, target alokasi, dan keuntungan portofolio Anda secara real-time.</p>
+                        <p class="text-sm opacity-70">Pantau perbandingan Modal vs Nilai Portofolio, P&L, serta XIRR & TWR secara otomatis.</p>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <button onclick="openTxModal('setor')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-lg shadow-emerald-500/30 flex items-center gap-1.5">
@@ -356,16 +317,13 @@
                     </div>
                 </div>
 
-                <!-- Peringatan Alokasi di Home -->
-                <div id="home-allocation-alert"></div>
-
                 <!-- Top Summary Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <!-- Total Saldo Investasi -->
                     <div class="glass p-5 relative overflow-hidden">
                         <div class="flex justify-between items-start">
                             <div>
-                                <p class="text-xs uppercase tracking-wider opacity-65 font-semibold">Total Saldo Investasi</p>
+                                <p class="text-xs uppercase tracking-wider opacity-65 font-semibold">Total Nilai Aset Sekarang</p>
                                 <h2 id="home-total-balance" class="text-2xl md:text-3xl font-bold mt-2">Rp 0</h2>
                             </div>
                             <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center">
@@ -373,7 +331,7 @@
                             </div>
                         </div>
                         <div class="mt-4 flex items-center justify-between text-xs">
-                            <span class="opacity-70">Total Modal + Setoran</span>
+                            <span class="opacity-70">Total Modal (Saldo Awal + Stor - Tarik)</span>
                             <span id="home-total-modal" class="font-semibold">Rp 0</span>
                         </div>
                         <div class="w-full h-1.5 bg-white/20 rounded-full mt-2 overflow-hidden">
@@ -393,12 +351,32 @@
                             </div>
                         </div>
                         <div class="mt-4 flex items-center justify-between text-xs">
-                            <span class="opacity-70">Return on Investment</span>
+                            <span class="opacity-70">Return on Investment (ROI)</span>
                             <span id="home-roi" class="font-bold text-emerald-400">0.00%</span>
                         </div>
                     </div>
 
-                    <!-- Total Aset Terdaftar -->
+                    <!-- Auto XIRR & TWR ringkas -->
+                    <div class="glass p-5">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-xs uppercase tracking-wider opacity-65 font-semibold">XIRR / TWR Tahunan</p>
+                                <div class="flex items-baseline gap-2 mt-2">
+                                    <h2 id="home-xirr" class="text-xl md:text-2xl font-extrabold text-cyan-400">0.00%</h2>
+                                    <span class="text-xs opacity-60">/</span>
+                                    <span id="home-twr" class="text-base font-bold text-purple-400">0.00%</span>
+                                </div>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
+                                <i class="fa-solid fa-calculator"></i>
+                            </div>
+                        </div>
+                        <div class="mt-3 text-xs opacity-70">
+                            Dihitung otomatis dari saldo awal & harga aset saat ini
+                        </div>
+                    </div>
+
+                    <!-- Jumlah Aset & Arus Kas -->
                     <div class="glass p-5">
                         <div class="flex justify-between items-start">
                             <div>
@@ -409,39 +387,25 @@
                                 <i class="fa-solid fa-coins"></i>
                             </div>
                         </div>
-                        <div class="mt-4 text-xs opacity-70">
-                            Beragam instrumen dalam portofolio
-                        </div>
-                    </div>
-
-                    <!-- Total Setoran Bersih -->
-                    <div class="glass p-5">
-                        <div class="flex justify-between items-start">
-                            <div>
-                                <p class="text-xs uppercase tracking-wider opacity-65 font-semibold">Arus Kas Bersih (Setor/Tarik)</p>
-                                <h2 id="home-net-cashflow" class="text-2xl md:text-3xl font-bold mt-2">Rp 0</h2>
-                            </div>
-                            <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
-                                <i class="fa-solid fa-money-bill-transfer"></i>
-                            </div>
-                        </div>
                         <div class="mt-4 flex items-center justify-between text-xs opacity-70">
                             <span id="home-tx-count">0 Transaksi</span>
-                            <button onclick="switchPage('transaksi')" class="text-blue-400 hover:underline font-semibold">Lihat <i class="fa-solid fa-angle-right"></i></button>
+                            <span>Net Kas: <strong id="home-net-cashflow">Rp 0</strong></span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Main Large Chart -->
                 <div class="glass p-6">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                         <div>
-                            <h3 class="font-bold text-lg">Proyeksi & Riwayat Pertumbuhan Portofolio</h3>
-                            <p class="text-xs opacity-65">Perbandingan Nilai Modal vs Nilai Aset Saat Ini</p>
+                            <h3 class="font-bold text-lg">Grafik Perbandingan: Total Modal vs Nilai Portofolio</h3>
+                            <p class="text-xs opacity-70">
+                                <strong>Garis Biru</strong> = Nilai aset Anda sekarang. <strong>Garis Ungu Putus-putus</strong> = Total uang/modal yang Anda keluarkan (Saldo Awal + Stor - Tarik). Jika garis biru di atas ungu, Anda untung.
+                            </p>
                         </div>
                         <div class="flex items-center gap-4 text-xs">
-                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-cyan-400 inline-block"></span> Nilai Investasi</span>
-                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-indigo-500 inline-block"></span> Total Modal</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-cyan-400 inline-block"></span> Nilai Portofolio (Rp)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-indigo-500 inline-block"></span> Total Modal Disetor (Rp)</span>
                         </div>
                     </div>
                     <div class="h-72 w-full">
@@ -452,18 +416,27 @@
                 <!-- Bottom Charts Grid -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div class="glass p-6">
-                        <h3 class="font-bold text-lg mb-1">Alokasi Aset</h3>
-                        <p class="text-xs opacity-65 mb-4">Distribusi saldo berdasarkan instrumen investasi</p>
+                        <h3 class="font-bold text-lg mb-1">Perbandingan Modal Awal vs Nilai Sekarang per Aset</h3>
+                        <p class="text-xs opacity-65 mb-4">Batang biru = Saldo Awal/Modal, Batang hijau = Saldo Saat Ini</p>
+                        <div class="h-64 w-full">
+                            <canvas id="assetComparisonChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass p-6">
+                        <h3 class="font-bold text-lg mb-1">Porsi Alokasi Tiap Aset</h3>
+                        <p class="text-xs opacity-65 mb-4">Distribusi saldo saat ini berdasarkan instrumen</p>
                         <div class="h-64 flex items-center justify-center">
                             <canvas id="allocationChart"></canvas>
                         </div>
                     </div>
-                    <div class="glass p-6">
-                        <h3 class="font-bold text-lg mb-1">Ringkasan Kinerja per Aset</h3>
-                        <p class="text-xs opacity-65 mb-4">Keuntungan atau kerugian masing-masing aset</p>
-                        <div id="home-asset-list" class="space-y-3 max-h-64 overflow-y-auto pr-2">
-                            <!-- Diisi via JS -->
-                        </div>
+                </div>
+
+                <!-- Ringkasan Kinerja per Aset -->
+                <div class="glass p-6">
+                    <h3 class="font-bold text-lg mb-1">Daftar Kinerja & P/L per Aset</h3>
+                    <p class="text-xs opacity-65 mb-4">Setiap perubahan Saldo Awal & Saldo Saat Ini di halaman Asset langsung memperbarui angka ini</p>
+                    <div id="home-asset-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <!-- Diisi via JS -->
                     </div>
                 </div>
             </section>
@@ -475,7 +448,6 @@
                         <h1 class="text-2xl md:text-3xl font-bold">Riwayat Transaksi</h1>
                         <p class="text-sm opacity-70">Catat aktivitas <strong>Stor (Setor/Beli)</strong> dan <strong>Tarik (Jual/Withdraw)</strong> beserta alasan belajar. Klik baris untuk membaca pesan!</p>
                     </div>
-                    <!-- TOMBOL STOR DAN TARIK YANG JELAS -->
                     <div class="flex items-center gap-2.5 flex-wrap self-start">
                         <button onclick="openTxModal('setor')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-500/30 flex items-center gap-2">
                             <i class="fa-solid fa-arrow-down"></i> + Stor / Beli Aset
@@ -540,7 +512,7 @@
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                         <h1 class="text-2xl md:text-3xl font-bold">Manajemen Aset</h1>
-                        <p class="text-sm opacity-70">Kelola instrumen investasi, unggah gambar/logo, atur saldo awal, dan pantau alokasi serta peringatan kekurangan aset.</p>
+                        <p class="text-sm opacity-70">Masukkan <strong>Saldo/Harga Awal</strong> dan <strong>Saldo/Harga Saat Ini</strong> untuk otomatis menghitung P/L, ROI, XIRR, dan TWR.</p>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap self-start">
                         <button onclick="openTxModal('setor')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-lg shadow-emerald-500/30 flex items-center gap-1.5">
@@ -554,9 +526,6 @@
                         </button>
                     </div>
                 </div>
-
-                <!-- Pemberitahuan Target Alokasi di Halaman Asset -->
-                <div id="asset-target-alert"></div>
 
                 <!-- Chart Lingkaran Interaktif Alokasi Aset -->
                 <div class="glass p-6">
@@ -583,52 +552,56 @@
                 </div>
             </section>
 
-            <!-- ================= PAGE 4: KALKULATOR (XIRR & TWR) ================= -->
+            <!-- ================= PAGE 4: KALKULATOR ================= -->
             <section id="page-kalkulator" class="page space-y-6">
                 <div>
-                    <h1 class="text-2xl md:text-3xl font-bold">Kalkulator XIRR & TWR</h1>
-                    <p class="text-sm opacity-70">Hitung tingkat pengembalian tahunan (XIRR) dan Time-Weighted Return (TWR) berdasarkan arus kas Anda.</p>
+                    <h1 class="text-2xl md:text-3xl font-bold">Kalkulator XIRR & TWR Otomatis</h1>
+                    <p class="text-sm opacity-70">Angka di bawah otomatis dihitung dari Saldo Awal & Saldo Saat Ini pada halaman Asset serta seluruh transaksi Stor/Tarik Anda.</p>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <!-- Input Panel -->
                     <div class="glass p-6 space-y-5 lg:col-span-1">
-                        <h3 class="font-bold text-lg border-b border-white/15 pb-3">Input Saldo Saat Ini</h3>
+                        <h3 class="font-bold text-lg border-b border-white/15 pb-3">Saldo Portofolio Saat Ini</h3>
                         
                         <div>
                             <label class="block text-xs font-semibold opacity-75 mb-1">Total Saldo / Nilai Portofolio Sekarang (Rp)</label>
-                            <input type="number" id="calc-current-balance" placeholder="Contoh: 150000000" class="w-full px-4 py-3 rounded-xl glass-inner text-lg font-bold focus:outline-none focus:ring-2 focus:ring-blue-400">
-                            <p class="text-xs opacity-60 mt-1">Masukkan total nilai aset investasi Anda saat ini.</p>
+                            <input type="number" id="calc-current-balance" oninput="calculateReturns(true)" placeholder="Contoh: 150000000" class="w-full px-4 py-3 rounded-xl glass-inner text-lg font-bold focus:outline-none focus:ring-2 focus:ring-blue-400">
+                            <p class="text-xs opacity-60 mt-1">Terisi otomatis dari total Saldo Saat Ini di halaman Asset. Bisa juga diedit manual untuk simulasi.</p>
                         </div>
 
                         <div class="glass-inner p-4 rounded-xl space-y-2 text-xs">
                             <div class="flex justify-between">
-                                <span class="opacity-70">Total Saldo Awal Aset:</span>
+                                <span class="opacity-70">Total Uang Awal (Saldo Awal Aset):</span>
                                 <span id="calc-init-assets" class="font-semibold">Rp 0</span>
                             </div>
                             <div class="flex justify-between">
-                                <span class="opacity-70">Net Setoran (Stor - Tarik):</span>
-                                <span id="calc-net-deposit" class="font-semibold">Rp 0</span>
+                                <span class="opacity-70">Uang Disetorkan (Total Stor):</span>
+                                <span id="calc-net-deposit" class="font-semibold text-emerald-400">Rp 0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="opacity-70">Uang Ditarik (Total Tarik):</span>
+                                <span id="calc-tarik-deposit" class="font-semibold text-rose-400">Rp 0</span>
                             </div>
                             <div class="border-t border-white/15 pt-2 flex justify-between text-sm">
-                                <span class="font-bold">Total Uang Awal + Setoran:</span>
+                                <span class="font-bold">Total Modal Bersih:</span>
                                 <span id="calc-total-capital" class="font-bold text-cyan-400">Rp 0</span>
                             </div>
                         </div>
 
-                        <button onclick="calculateReturns()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white font-bold shadow-lg shadow-indigo-500/30 transition flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-calculator"></i> Hitung XIRR & TWR
+                        <button onclick="calculateReturns(false)" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white font-bold shadow-lg shadow-indigo-500/30 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-calculator"></i> Hitung Ulang XIRR & TWR
                         </button>
                     </div>
 
                     <!-- Hasil Perhitungan -->
                     <div class="glass p-6 lg:col-span-2 flex flex-col justify-between">
                         <div>
-                            <h3 class="font-bold text-lg border-b border-white/15 pb-3 mb-5">Hasil Analisis Kinerja</h3>
+                            <h3 class="font-bold text-lg border-b border-white/15 pb-3 mb-5">Hasil Analisis Kinerja (Otomatis)</h3>
                             
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                                 <div class="glass-inner p-4">
-                                    <p class="text-xs opacity-70">Selisih (Profit / Loss)</p>
+                                    <p class="text-xs opacity-70">Selisih Uang Sekarang (P/L)</p>
                                     <p id="calc-result-diff" class="text-xl font-bold mt-1 text-emerald-400">Rp 0</p>
                                     <p id="calc-result-status" class="text-xs mt-1 opacity-70">-</p>
                                 </div>
@@ -659,7 +632,7 @@
                                     <span id="detail-money-out" class="font-semibold text-rose-400">Rp 0</span>
                                 </div>
                                 <div class="flex justify-between py-1 border-t border-white/15 pt-2 font-bold">
-                                    <span>Total Modal Bersih</span>
+                                    <span>Total Modal Bersih (Awal + Stor - Tarik)</span>
                                     <span id="detail-money-capital">Rp 0</span>
                                 </div>
                                 <div class="flex justify-between py-1 font-bold">
@@ -671,7 +644,7 @@
 
                         <div class="mt-4 text-xs opacity-60 flex items-center gap-2">
                             <i class="fa-solid fa-circle-info"></i>
-                            <span>XIRR dihitung menggunakan metode Newton-Raphson berdasarkan tanggal transaksi aktual Anda.</span>
+                            <span>XIRR dihitung menggunakan metode Newton-Raphson dari tanggal transaksi aktual & Saldo Awal. TWR dihitung berbasis lama waktu investasi dan arus kas bersih.</span>
                         </div>
                     </div>
                 </div>
@@ -681,7 +654,7 @@
             <section id="page-pengaturan" class="page space-y-6">
                 <div>
                     <h1 class="text-2xl md:text-3xl font-bold">Pengaturan Aplikasi</h1>
-                    <p class="text-sm opacity-70">Atur target alokasi portofolio, tampilan mode gelap, ekspor Excel, dan data penyimpanan.</p>
+                    <p class="text-sm opacity-70">Atur referensi target portofolio, tampilan mode gelap, ekspor Excel, serta backup & import data JSON.</p>
                 </div>
 
                 <!-- Target Alokasi Portofolio -->
@@ -693,19 +666,14 @@
                             </div>
                             <div>
                                 <h3 class="font-bold text-lg">Target Alokasi Portofolio (%)</h3>
-                                <p class="text-xs opacity-65">Contoh: Saham 70%, Kripto 10%, Reksadana/RDPU 10%, Emas 5%, Cash 5%. Jika aset tidak sesuai/kurang, sistem akan memberi peringatan.</p>
+                                <p class="text-xs opacity-65">Atur persentase acuan portofolio Anda. Sistem menampilkan perbandingan secara netral tanpa pengingat peringatan.</p>
                             </div>
                         </div>
                         <span id="settings-target-total-badge" class="px-4 py-1.5 rounded-full text-xs font-bold glass-inner">Total Target: 100%</span>
                     </div>
 
-                    <!-- Pemberitahuan Kesesuaian di Pengaturan -->
-                    <div id="settings-target-alert"></div>
-
-                    <!-- Input Target per Kategori -->
                     <div id="target-inputs-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
 
-                    <!-- Tombol Simpan Target -->
                     <div class="flex flex-wrap gap-3">
                         <button onclick="saveTargetAllocations()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-blue-500/30">
                             <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Target Alokasi
@@ -715,7 +683,6 @@
                         </button>
                     </div>
 
-                    <!-- Tabel Perbandingan Target vs Aktual -->
                     <div class="overflow-x-auto pt-2">
                         <table class="w-full text-left border-collapse text-sm">
                             <thead>
@@ -724,8 +691,6 @@
                                     <th class="py-2 px-3">Target (%)</th>
                                     <th class="py-2 px-3">Aktual (%)</th>
                                     <th class="py-2 px-3">Jumlah Saldo</th>
-                                    <th class="py-2 px-3">Selisih (%)</th>
-                                    <th class="py-2 px-3">Status</th>
                                 </tr>
                             </thead>
                             <tbody id="target-comparison-body" class="divide-y divide-white/10 text-xs"></tbody>
@@ -762,13 +727,39 @@
                             </div>
                             <div>
                                 <h3 class="font-bold">Ekspor Data ke Excel</h3>
-                                <p class="text-xs opacity-65">Unduh ringkasan, daftar aset, target alokasi, dan riwayat transaksi + alasan belajar</p>
+                                <p class="text-xs opacity-65">Unduh ringkasan, daftar aset + XIRR/TWR, target alokasi, dan riwayat transaksi + alasan belajar</p>
                             </div>
                         </div>
 
                         <button onclick="exportToExcel()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 transition">
                             <i class="fa-solid fa-download"></i> Export Semua Data ke Excel (.xlsx)
                         </button>
+                    </div>
+
+                    <!-- BACKUP & IMPORT DATA JSON -->
+                    <div class="glass p-6 space-y-4 md:col-span-2">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
+                                <i class="fa-solid fa-database"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold">Backup & Import Data JSON</h3>
+                                <p class="text-xs opacity-65">Simpan seluruh data (aset, transaksi, alasan belajar, target alokasi, tema) ke file .json atau pulihkan dari cadangan.</p>
+                            </div>
+                        </div>
+
+                        <input type="file" id="import-json-input" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden">
+
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="exportBackupJSON()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-sm shadow-lg shadow-cyan-600/30 flex items-center gap-2 transition">
+                                <i class="fa-solid fa-file-arrow-down"></i> Download Backup (.json)
+                            </button>
+                            <button onclick="triggerImportJSON()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-bold text-sm shadow-lg shadow-amber-600/30 flex items-center gap-2 transition">
+                                <i class="fa-solid fa-file-arrow-up"></i> Import / Restore dari JSON
+                            </button>
+                        </div>
+
+                        <div id="json-backup-status" class="text-xs opacity-70"></div>
                     </div>
 
                     <!-- Reset Data -->
@@ -798,7 +789,7 @@
         </main>
     </div>
 
-    <!-- ================= MODAL TRANSAKSI (STOR / TARIK + PESAN BELAJAR) ================= -->
+    <!-- ================= MODAL TRANSAKSI ================= -->
     <div id="modal-tx" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
         <div class="glass w-full max-w-md p-6 space-y-4 bg-slate-900/90 text-white border-white/20" style="max-height: 92vh; overflow-y: auto;">
             <div class="flex justify-between items-center">
@@ -806,7 +797,6 @@
                 <button onclick="closeTxModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
 
-            <!-- Tombol Switch Cepat Stor vs Tarik di dalam Modal -->
             <div class="grid grid-cols-2 gap-2">
                 <button type="button" id="btn-switch-setor" onclick="setTxType('setor')" class="py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 border transition">
                     <i class="fa-solid fa-arrow-down"></i> + Stor / Beli
@@ -821,9 +811,7 @@
 
                 <div>
                     <label class="block text-xs opacity-75 mb-1">Pilih Aset</label>
-                    <select id="tx-asset" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-sm">
-                        <!-- Opsi aset via JS -->
-                    </select>
+                    <select id="tx-asset" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-sm"></select>
                 </div>
                 <div>
                     <label class="block text-xs opacity-75 mb-1">Nominal (Rp)</label>
@@ -838,13 +826,12 @@
                     <input type="text" id="tx-note" placeholder="Contoh: Top Up rutin / Take Profit" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-sm">
                 </div>
 
-                <!-- FITUR PESAN BELAJAR: ALASAN MEMBELI / MENJUAL -->
                 <div class="glass-inner p-3.5 rounded-xl border border-cyan-500/40">
                     <label class="block text-xs font-bold text-cyan-300 mb-1.5">
                         <i class="fa-solid fa-graduation-cap mr-1"></i>
                         Pesan Pembelajaran: Apa Alasan Anda Membeli / Menjual Aset Ini?
                     </label>
-                    <textarea id="tx-reason" rows="3" placeholder="Tulis alasan & pelajaran Anda di sini... (misal: Beli karena valuasi murah & sesuai target 70% saham, atau jual karena butuh dana darurat)" class="w-full px-3 py-2 rounded-lg bg-slate-900/80 border border-white/15 text-xs leading-relaxed"></textarea>
+                    <textarea id="tx-reason" rows="3" placeholder="Tulis alasan & pelajaran Anda di sini..." class="w-full px-3 py-2 rounded-lg bg-slate-900/80 border border-white/15 text-xs leading-relaxed"></textarea>
                     <div class="flex flex-wrap gap-1.5 mt-2">
                         <button type="button" onclick="fillReasonTemplate('Membeli karena valuasi murah & fundamental bagus, sesuai rencana alokasi target.')" class="px-2 py-1 rounded-md bg-blue-500/20 text-blue-300 text-[11px] hover:bg-blue-500/30">+ Valuasi murah</button>
                         <button type="button" onclick="fillReasonTemplate('Melakukan DCA / rutin menyetor untuk disiplin investasi jangka panjang.')" class="px-2 py-1 rounded-md bg-emerald-500/20 text-emerald-300 text-[11px] hover:bg-emerald-500/30">+ DCA Rutin</button>
@@ -860,7 +847,7 @@
         </div>
     </div>
 
-    <!-- ================= MODAL DETAIL PESAN TRANSAKSI (SAAT ROW DIKLIK) ================= -->
+    <!-- ================= MODAL DETAIL PESAN TRANSAKSI ================= -->
     <div id="modal-tx-detail" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
         <div class="glass w-full max-w-md p-6 space-y-4 bg-slate-900/90 text-white border-white/20">
             <div class="flex justify-between items-center">
@@ -897,7 +884,7 @@
     <div id="modal-asset" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
         <div class="glass w-full max-w-md p-6 space-y-4 bg-slate-900/90 text-white border-white/20">
             <div class="flex justify-between items-center">
-                <h3 id="modal-asset-title" class="font-bold text-lg">Tambah Aset</h3>
+                <h3 id="modal-asset-title" class="font-bold text-lg">Tambah / Edit Aset</h3>
                 <button onclick="closeAssetModal()" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
             <input type="hidden" id="asset-id">
@@ -919,14 +906,17 @@
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs opacity-75 mb-1">Saldo Awal (Rp)</label>
+                        <label class="block text-xs opacity-75 mb-1">Harga / Saldo Awal (Rp)</label>
                         <input type="number" id="asset-initial" placeholder="10000000" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs opacity-75 mb-1">Saldo Saat Ini (Rp)</label>
+                        <label class="block text-xs opacity-75 mb-1">Harga / Saldo Saat Ini (Rp)</label>
                         <input type="number" id="asset-current" placeholder="12500000" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-sm">
                     </div>
                 </div>
+                <p class="text-[11px] text-cyan-300">
+                    <i class="fa-solid fa-circle-info mr-1"></i> Saat disimpan, sistem otomatis menghitung P/L, ROI, XIRR, dan TWR untuk aset ini maupun total portofolio.
+                </p>
                 <div>
                     <label class="block text-xs opacity-75 mb-1">Unggah Gambar / Logo Aset</label>
                     <input type="file" id="asset-image-input" accept="image/*" onchange="previewAssetImage(event)" class="w-full text-xs text-gray-300 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-500">
@@ -937,14 +927,13 @@
             </div>
             <div class="flex justify-end gap-3 pt-2">
                 <button onclick="closeAssetModal()" class="px-4 py-2 rounded-xl bg-white/10 text-sm">Batal</button>
-                <button onclick="saveAsset()" class="px-5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-sm font-bold">Simpan Aset</button>
+                <button onclick="saveAsset()" class="px-5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-sm font-bold">Simpan & Hitung Otomatis</button>
             </div>
         </div>
     </div>
 
     <!-- ================= JAVASCRIPT LOGIC ================= -->
     <script>
-        // ---------- CONSTANTS & STATE MANAGEMENT ----------
         const CATEGORIES = ['Saham', 'Reksadana', 'Kripto', 'Emas', 'Obligasi', 'Cash'];
         const SLICE_COLORS = ['#38bdf8', '#6366f1', '#a855f7', '#34d399', '#f59e0b', '#f43f5e', '#14b8a6', '#ec4899'];
 
@@ -981,7 +970,6 @@
             { id: 't4', type: 'setor', assetId: 'a3', amount: 3000000, date: '2025-03-20', note: 'DCA Emas bulanan', reason: 'DCA Emas rutin sebagai lindung nilai inflasi sesuai rencana portofolio.' }
         ];
 
-        // ---------- INIT ----------
         window.addEventListener('DOMContentLoaded', () => {
             loadData();
             applyTheme();
@@ -989,20 +977,7 @@
         });
 
         function loadData() {
-            let saved = localStorage.getItem('investglass_data_v4');
-            if (!saved) {
-                // Migrasi dari versi sebelumnya (kunci lama) agar data yang sudah
-                // dimasukkan pengguna tidak hilang dan tidak tertimpa data contoh.
-                const legacy = localStorage.getItem('investglass_data');
-                if (legacy) {
-                    try {
-                        const old = JSON.parse(legacy);
-                        if (old && (Array.isArray(old.assets) || Array.isArray(old.transactions))) {
-                            saved = JSON.stringify(old);
-                        }
-                    } catch (e) { /* data lama rusak: abaikan */ }
-                }
-            }
+            const saved = localStorage.getItem('investglass_data_v5');
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
@@ -1012,7 +987,6 @@
                         targets: Object.assign({ Saham: 70, Reksadana: 10, Kripto: 10, Emas: 5, Obligasi: 0, Cash: 5 }, parsed.targets || {}),
                         darkMode: parsed.darkMode !== undefined ? parsed.darkMode : true
                     };
-                    saveData();
                 } catch (e) {
                     initDemo();
                 }
@@ -1033,10 +1007,9 @@
         }
 
         function saveData() {
-            localStorage.setItem('investglass_data_v4', JSON.stringify(state));
+            localStorage.setItem('investglass_data_v5', JSON.stringify(state));
         }
 
-        // ---------- NAVIGATION ----------
         function switchPage(page) {
             document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
@@ -1048,21 +1021,18 @@
             if (page === 'home') renderHome();
             if (page === 'transaksi') renderTransactions();
             if (page === 'asset') renderAssets();
-            if (page === 'kalkulator') updateCalculatorPreview();
+            if (page === 'kalkulator') {
+                updateCalculatorPreview();
+                calculateReturns(false);
+            }
             if (page === 'pengaturan') renderSettingsTargets();
         }
-
-        // ---------- FORMATTERS ----------
-
-        const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[ch]));
 
         const formatRp = (num) => {
             return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
         };
 
-        // ---------- HITUNG STATISTIK UTAMA ----------
+        // ---------- STATISTIK & P/L UTAMA ----------
         function getStats() {
             const totalInitialAssets = state.assets.reduce((acc, a) => acc + Number(a.initialBalance || 0), 0);
             const totalCurrentBalance = state.assets.reduce((acc, a) => acc + Number(a.currentBalance || 0), 0);
@@ -1087,83 +1057,133 @@
             };
         }
 
-        // ---------- ANALISIS ALOKASI PORTOFOLIO VS TARGET ----------
-        function getAllocationAnalysis() {
-            const totalBalance = state.assets.reduce((acc, a) => acc + Number(a.currentBalance || 0), 0);
-            const catActualVal = {};
-            CATEGORIES.forEach(c => { catActualVal[c] = 0; });
+        // ---------- ALGORITMA XIRR & TWR ----------
+        function computeXIRR(cashflows) {
+            if (cashflows.length < 2) return 0;
+            const hasPos = cashflows.some(c => c.amount > 0);
+            const hasNeg = cashflows.some(c => c.amount < 0);
+            if (!hasPos || !hasNeg) return 0;
 
-            state.assets.forEach(a => {
-                const cat = CATEGORIES.includes(a.category) ? a.category : 'Saham';
-                catActualVal[cat] += Number(a.currentBalance || 0);
-            });
+            const d0 = new Date(cashflows[0].date).getTime();
+            const years = cashflows.map(c => (new Date(c.date).getTime() - d0) / (365 * 24 * 3600 * 1000));
 
-            const targetSum = CATEGORIES.reduce((sum, c) => sum + Number(state.targets[c] || 0), 0);
-
-            const rows = CATEGORIES.map(cat => {
-                const targetPct = Number(state.targets[cat] || 0);
-                const actualVal = catActualVal[cat] || 0;
-                const actualPct = totalBalance > 0 ? (actualVal / totalBalance) * 100 : 0;
-                const diffPct = actualPct - targetPct;
-                const isMatch = Math.abs(diffPct) <= 0.5;
-                const isUnder = diffPct < -0.5;
-                const isOver = diffPct > 0.5;
-                const deficitRp = totalBalance > 0 ? Math.max(0, (targetPct / 100) * totalBalance - actualVal) : 0;
-                return { category: cat, targetPct, actualVal, actualPct, diffPct, isMatch, isUnder, isOver, deficitRp };
-            });
-
-            const mismatches = rows.filter(r => !r.isMatch);
-            const underList = rows.filter(r => r.isUnder);
-            const isAllMatched = mismatches.length === 0 && totalBalance > 0 && Math.abs(targetSum - 100) <= 0.1;
-
-            return { totalBalance, targetSum, rows, mismatches, underList, isAllMatched };
-        }
-
-        function buildTargetAlertHTML() {
-            const info = getAllocationAnalysis();
-            if (info.totalBalance === 0) {
-                return `<div class="warn-box"><i class="fa-solid fa-triangle-exclamation mr-1"></i> <strong>Belum ada aset:</strong> Tambahkan aset agar alokasi dapat dicek terhadap target portofolio.</div>`;
-            }
-            if (info.isAllMatched) {
-                return `<div class="ok-box"><i class="fa-solid fa-circle-check mr-1"></i> <strong>Alokasi aset sudah sesuai target!</strong> Seluruh kategori sesuai dengan target portofolio Anda.</div>`;
+            const maxYear = Math.max(...years);
+            if (maxYear < 0.01) {
+                const totalIn = cashflows.filter(c => c.amount < 0).reduce((a, b) => a + Math.abs(b.amount), 0);
+                const totalOut = cashflows.filter(c => c.amount > 0).reduce((a, b) => a + b.amount, 0);
+                if (totalIn <= 0) return 0;
+                return ((totalOut / totalIn) - 1) * 100;
             }
 
-            const underItems = info.underList.map(u =>
-                `<li>Kategori <strong>${u.category}</strong> KURANG <strong>${Math.abs(u.diffPct).toFixed(1)}%</strong> (Aktual ${u.actualPct.toFixed(1)}% vs Target ${u.targetPct}%, butuh tambahan ±${formatRp(u.deficitRp)})</li>`
-            ).join('');
-
-            const overItems = info.rows.filter(r => r.isOver).map(o =>
-                `<li>Kategori <strong>${o.category}</strong> MELEBIHI target <strong>+${o.diffPct.toFixed(1)}%</strong> (Aktual ${o.actualPct.toFixed(1)}% vs Target ${o.targetPct}%)</li>`
-            ).join('');
-
-            const sumWarn = Math.abs(info.targetSum - 100) > 0.1
-                ? `<div class="mt-1">Total target saat ini <strong>${info.targetSum}%</strong> (sebaiknya 100%).</div>`
-                : '';
-
-            return `
-                <div class="warn-box">
-                    <div class="font-bold mb-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Pemberitahuan: Alokasi aset belum sesuai dengan target portofolio!</div>
-                    <ul class="list-disc pl-5 space-y-1 text-xs">
-                        ${underItems}
-                        ${overItems}
-                    </ul>
-                    ${sumWarn}
-                </div>
-            `;
+            let rate = 0.15;
+            for (let iter = 0; iter < 120; iter++) {
+                let f = 0, df = 0;
+                for (let i = 0; i < cashflows.length; i++) {
+                    const denom = Math.pow(1 + rate, years[i]);
+                    f += cashflows[i].amount / denom;
+                    df += -years[i] * cashflows[i].amount / (denom * (1 + rate));
+                }
+                if (Math.abs(f) < 1e-7) break;
+                if (Math.abs(df) < 1e-12) break;
+                const nextRate = rate - f / df;
+                if (isNaN(nextRate) || nextRate <= -0.9999 || nextRate > 10) break;
+                rate = nextRate;
+            }
+            return rate * 100;
         }
 
-        // ---------- RENDER ALL ----------
+        function computePortfolioMetrics(customCurrentBalance = null) {
+            const s = getStats();
+            const currentBalance = (customCurrentBalance !== null && !isNaN(customCurrentBalance))
+                ? customCurrentBalance
+                : s.totalCurrentBalance;
+
+            const sortedTx = [...state.transactions].sort((a, b) => new Date(a.date) - new Date(b.date));
+            const todayStr = new Date().toISOString().split('T')[0];
+            const oneYearAgo = new Date(Date.now() - 365 * 24 * 3600 * 1000).toISOString().split('T')[0];
+            const startDate = sortedTx.length > 0 ? sortedTx[0].date : oneYearAgo;
+
+            const cashflows = [];
+            if (s.totalInitialAssets > 0) {
+                cashflows.push({ date: startDate, amount: -s.totalInitialAssets });
+            }
+            sortedTx.forEach(t => {
+                const amt = t.type === 'setor' ? -Number(t.amount) : Number(t.amount);
+                cashflows.push({ date: t.date, amount: amt });
+            });
+            cashflows.push({ date: todayStr, amount: currentBalance });
+
+            const xirrVal = computeXIRR(cashflows);
+
+            const firstDate = new Date(cashflows[0].date).getTime();
+            const lastDate = new Date(todayStr).getTime();
+            const days = Math.max((lastDate - firstDate) / (24 * 3600 * 1000), 30);
+            const years = Math.max(days / 365, 0.08);
+
+            const totalCapital = s.totalModal;
+            const holdingReturn = totalCapital > 0 ? (currentBalance - totalCapital) / totalCapital : 0;
+            const twrVal = years > 0 ? ((Math.pow(Math.max(1 + holdingReturn, 0.01), 1 / years) - 1) * 100) : holdingReturn * 100;
+
+            return {
+                xirr: xirrVal,
+                twr: twrVal,
+                currentBalance,
+                totalCapital,
+                diff: currentBalance - totalCapital
+            };
+        }
+
+        function computeAssetMetrics(asset) {
+            const init = Number(asset.initialBalance || 0);
+            const curr = Number(asset.currentBalance || 0);
+            const diff = curr - init;
+            const roi = init > 0 ? (diff / init) * 100 : 0;
+
+            const assetTxs = state.transactions
+                .filter(t => t.assetId === asset.id)
+                .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            const todayStr = new Date().toISOString().split('T')[0];
+            const oneYearAgo = new Date(Date.now() - 365 * 24 * 3600 * 1000).toISOString().split('T')[0];
+            const startDate = assetTxs.length > 0 ? assetTxs[0].date : oneYearAgo;
+
+            const netTx = assetTxs.reduce((acc, t) => acc + (t.type === 'setor' ? Number(t.amount) : -Number(t.amount)), 0);
+            const totalCapitalAsset = init + netTx;
+            const assetProfit = curr - totalCapitalAsset;
+            const assetRoi = totalCapitalAsset > 0 ? (assetProfit / totalCapitalAsset) * 100 : 0;
+
+            const cashflows = [];
+            if (init > 0) cashflows.push({ date: startDate, amount: -init });
+            assetTxs.forEach(t => {
+                cashflows.push({ date: t.date, amount: t.type === 'setor' ? -Number(t.amount) : Number(t.amount) });
+            });
+            cashflows.push({ date: todayStr, amount: curr });
+
+            const xirr = computeXIRR(cashflows);
+
+            const firstTime = new Date(cashflows[0].date).getTime();
+            const lastTime = new Date(todayStr).getTime();
+            const years = Math.max((lastTime - firstTime) / (365 * 24 * 3600 * 1000), 0.08);
+            const holdingReturn = totalCapitalAsset > 0 ? assetProfit / totalCapitalAsset : 0;
+            const twr = (Math.pow(Math.max(1 + holdingReturn, 0.01), 1 / years) - 1) * 100;
+
+            return { init, curr, diff, roi, totalCapitalAsset, assetProfit, assetRoi, xirr, twr };
+        }
+
         function renderAll() {
             renderHome();
             renderTransactions();
             renderAssets();
             updateCalculatorPreview();
+            calculateReturns(false);
             renderSettingsTargets();
         }
 
         // ---------- PAGE 1: HOME ----------
         function renderHome() {
             const s = getStats();
+            const pm = computePortfolioMetrics(s.totalCurrentBalance);
+
             document.getElementById('home-total-balance').innerText = formatRp(s.totalCurrentBalance);
             document.getElementById('home-total-modal').innerText = formatRp(s.totalModal);
             document.getElementById('home-total-pl').innerText = (s.totalPL >= 0 ? '+' : '') + formatRp(s.totalPL);
@@ -1174,11 +1194,11 @@
             document.getElementById('home-net-cashflow').innerText = (s.netCashflow >= 0 ? '+' : '') + formatRp(s.netCashflow);
             document.getElementById('home-tx-count').innerText = `${state.transactions.length} Transaksi`;
 
-            const ratio = s.totalModal > 0 ? Math.min((s.totalCurrentBalance / s.totalModal) * 70, 100) : 50;
-            document.getElementById('home-progress-bar').style.width = `${ratio}%`;
+            document.getElementById('home-xirr').innerText = `${pm.xirr >= 0 ? '+' : ''}${pm.xirr.toFixed(2)}%`;
+            document.getElementById('home-twr').innerText = `${pm.twr >= 0 ? '+' : ''}${pm.twr.toFixed(2)}%`;
 
-            const homeAlert = document.getElementById('home-allocation-alert');
-            if (homeAlert) homeAlert.innerHTML = buildTargetAlertHTML();
+            const ratio = s.totalModal > 0 ? Math.min((s.totalCurrentBalance / s.totalModal) * 65, 100) : 50;
+            document.getElementById('home-progress-bar').style.width = `${ratio}%`;
 
             renderHomeCharts(s);
             renderHomeAssetList();
@@ -1187,26 +1207,32 @@
         function renderHomeAssetList() {
             const container = document.getElementById('home-asset-list');
             if (state.assets.length === 0) {
-                container.innerHTML = `<p class="text-sm opacity-60 text-center py-8">Belum ada aset. Silakan tambahkan di menu Aset.</p>`;
+                container.innerHTML = `<p class="text-sm opacity-60 text-center py-8 col-span-2">Belum ada aset. Silakan tambahkan di menu Aset.</p>`;
                 return;
             }
             container.innerHTML = state.assets.map(a => {
-                const diff = Number(a.currentBalance) - Number(a.initialBalance);
-                const pct = a.initialBalance > 0 ? (diff / a.initialBalance) * 100 : 0;
+                const m = computeAssetMetrics(a);
                 return `
-                    <div class="glass-inner p-3 rounded-xl flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <img src="${a.image || 'https://via.placeholder.com/50'}" class="w-10 h-10 rounded-lg object-cover border border-white/20">
-                            <div>
-                                <p class="font-semibold text-sm">${escapeHtml(a.name)}</p>
-                                <span class="text-[11px] opacity-65">${escapeHtml(a.category)} • Saldo: ${formatRp(a.currentBalance)}</span>
+                    <div class="glass-inner p-3.5 rounded-xl flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${a.image || 'https://via.placeholder.com/50'}" class="w-11 h-11 rounded-xl object-cover border border-white/20 flex-shrink-0">
+                            <div class="min-w-0">
+                                <p class="font-bold text-sm truncate">${a.name}</p>
+                                <div class="text-[11px] opacity-70">
+                                    ${a.category} • Modal: ${formatRp(m.totalCapitalAsset)} → Sekarang: <strong>${formatRp(m.curr)}</strong>
+                                </div>
+                                <div class="text-[11px] text-cyan-300 mt-0.5">
+                                    XIRR: ${m.xirr >= 0 ? '+' : ''}${m.xirr.toFixed(1)}% | TWR: ${m.twr >= 0 ? '+' : ''}${m.twr.toFixed(1)}%
+                                </div>
                             </div>
                         </div>
-                        <div class="text-right">
-                            <p class="text-xs font-bold ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
-                                ${diff >= 0 ? '+' : ''}${pct.toFixed(1)}%
+                        <div class="text-right flex-shrink-0">
+                            <p class="text-sm font-extrabold ${m.assetProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                                ${m.assetProfit >= 0 ? '+' : ''}${m.assetRoi.toFixed(1)}%
                             </p>
-                            <p class="text-[11px] opacity-70">${diff >= 0 ? '+' : ''}${formatRp(diff)}</p>
+                            <p class="text-xs font-semibold ${m.assetProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                                ${m.assetProfit >= 0 ? '+' : ''}${formatRp(m.assetProfit)}
+                            </p>
                         </div>
                     </div>
                 `;
@@ -1214,26 +1240,52 @@
         }
 
         function renderHomeCharts(stats) {
-            if (typeof Chart === 'undefined') return; // CDN belum termuat
             if (typeof Chart === 'undefined') return;
 
             const ctxMain = document.getElementById('mainGrowthChart').getContext('2d');
             if (charts.main) charts.main.destroy();
 
             const gradCyan = ctxMain.createLinearGradient(0, 0, 0, 280);
-            gradCyan.addColorStop(0, 'rgba(56, 189, 248, 0.55)');
+            gradCyan.addColorStop(0, 'rgba(56, 189, 248, 0.5)');
             gradCyan.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
 
-            const gradIndigo = ctxMain.createLinearGradient(0, 0, 0, 280);
-            gradIndigo.addColorStop(0, 'rgba(99, 102, 241, 0.45)');
-            gradIndigo.addColorStop(1, 'rgba(99, 102, 241, 0.0)');
+            const sortedTx = [...state.transactions].sort((a, b) => new Date(a.date) - new Date(b.date));
+            const todayLabel = 'Sekarang (' + new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }) + ')';
 
-            const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-            const currentTotal = stats.totalCurrentBalance;
-            const modalTotal = stats.totalModal;
+            let labels = [];
+            let modalSeries = [];
+            let valueSeries = [];
 
-            const assetCurve = labels.map((_, i) => Math.round(currentTotal * (0.45 + (i / 11) * 0.55)));
-            const modalCurve = labels.map((_, i) => Math.round(modalTotal * (0.50 + (i / 11) * 0.50)));
+            const startModal = stats.totalInitialAssets;
+            const finalValue = stats.totalCurrentBalance;
+
+            if (sortedTx.length === 0) {
+                labels = ['Modal Awal', todayLabel];
+                modalSeries = [startModal, stats.totalModal];
+                valueSeries = [startModal, finalValue];
+            } else {
+                labels.push('Awal');
+                modalSeries.push(startModal);
+                valueSeries.push(startModal);
+
+                let runningModal = startModal;
+                const totalSteps = sortedTx.length + 1;
+
+                sortedTx.forEach((t, idx) => {
+                    if (t.type === 'setor') runningModal += Number(t.amount || 0);
+                    if (t.type === 'tarik') runningModal -= Number(t.amount || 0);
+
+                    labels.push(t.date);
+                    modalSeries.push(Math.max(runningModal, 0));
+
+                    const progress = (idx + 1) / totalSteps;
+                    valueSeries.push(Math.round(startModal + (finalValue - startModal) * progress));
+                });
+
+                labels.push('Sekarang');
+                modalSeries.push(stats.totalModal);
+                valueSeries.push(finalValue);
+            }
 
             charts.main = new Chart(ctxMain, {
                 type: 'line',
@@ -1241,31 +1293,34 @@
                     labels,
                     datasets: [
                         {
-                            label: 'Nilai Investasi',
-                            data: assetCurve,
+                            label: 'Nilai Portofolio Saat Ini (Rp)',
+                            data: valueSeries,
                             borderColor: '#38bdf8',
                             backgroundColor: gradCyan,
                             fill: true,
-                            tension: 0.45,
-                            borderWidth: 3,
-                            pointRadius: 2
+                            tension: 0.35,
+                            borderWidth: 3.5,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#38bdf8'
                         },
                         {
-                            label: 'Total Modal',
-                            data: modalCurve,
+                            label: 'Total Modal yang Disetor (Rp)',
+                            data: modalSeries,
                             borderColor: '#818cf8',
-                            backgroundColor: gradIndigo,
-                            fill: true,
-                            tension: 0.45,
-                            borderWidth: 2,
-                            borderDash: [5, 5],
-                            pointRadius: 0
+                            backgroundColor: 'rgba(129, 140, 248, 0.12)',
+                            fill: false,
+                            tension: 0.2,
+                            borderWidth: 2.5,
+                            borderDash: [6, 5],
+                            pointRadius: 3,
+                            pointBackgroundColor: '#818cf8'
                         }
                     ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
                     plugins: {
                         legend: { display: false },
                         tooltip: {
@@ -1275,7 +1330,60 @@
                         }
                     },
                     scales: {
-                        x: { grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#94a3b8' } },
+                        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', maxRotation: 35 } },
+                        y: {
+                            grid: { color: 'rgba(255,255,255,0.06)' },
+                            ticks: {
+                                color: '#94a3b8',
+                                callback: (v) => 'Rp ' + (v / 1000000).toFixed(1) + 'M'
+                            }
+                        }
+                    }
+                }
+            });
+
+            const ctxComp = document.getElementById('assetComparisonChart').getContext('2d');
+            if (charts.comp) charts.comp.destroy();
+
+            const assetNames = state.assets.map(a => a.name.length > 14 ? a.name.substring(0, 14) + '…' : a.name);
+            const initData = state.assets.map(a => Number(a.initialBalance || 0));
+            const currData = state.assets.map(a => Number(a.currentBalance || 0));
+
+            charts.comp = new Chart(ctxComp, {
+                type: 'bar',
+                data: {
+                    labels: assetNames.length ? assetNames : ['Belum Ada Aset'],
+                    datasets: [
+                        {
+                            label: 'Saldo / Harga Awal (Modal)',
+                            data: initData.length ? initData : [0],
+                            backgroundColor: 'rgba(129, 140, 248, 0.75)',
+                            borderRadius: 8
+                        },
+                        {
+                            label: 'Saldo / Harga Saat Ini',
+                            data: currData.length ? currData : [0],
+                            backgroundColor: 'rgba(52, 211, 153, 0.85)',
+                            borderRadius: 8
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { color: '#94a3b8', font: { size: 11 } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `${ctx.dataset.label}: ${formatRp(ctx.raw)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10.5 } } },
                         y: {
                             grid: { color: 'rgba(255,255,255,0.06)' },
                             ticks: {
@@ -1313,6 +1421,11 @@
                         legend: {
                             position: 'right',
                             labels: { color: '#94a3b8', font: { size: 11 } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `${ctx.label}: ${formatRp(ctx.raw)}`
+                            }
                         }
                     }
                 }
@@ -1327,15 +1440,9 @@
 
             let list = [...state.transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
 
-            if (filterMonth) {
-                list = list.filter(t => t.date && t.date.startsWith(filterMonth));
-            }
-            if (filterDate) {
-                list = list.filter(t => t.date === filterDate);
-            }
-            if (filterType !== 'all') {
-                list = list.filter(t => t.type === filterType);
-            }
+            if (filterMonth) list = list.filter(t => t.date && t.date.startsWith(filterMonth));
+            if (filterDate) list = list.filter(t => t.date === filterDate);
+            if (filterType !== 'all') list = list.filter(t => t.type === filterType);
 
             const tbody = document.getElementById('tx-table-body');
             if (list.length === 0) {
@@ -1346,7 +1453,7 @@
             tbody.innerHTML = list.map(t => {
                 const asset = state.assets.find(a => a.id === t.assetId);
                 const isSetor = t.type === 'setor';
-                const reasonPreview = t.reason ? escapeHtml(t.reason.length > 55 ? t.reason.substring(0, 55) + '...' : t.reason) : '<span class="opacity-50 italic">Belum ada pesan belajar (klik untuk tambah)</span>';
+                const reasonPreview = t.reason ? (t.reason.length > 55 ? t.reason.substring(0, 55) + '...' : t.reason) : '<span class="opacity-50 italic">Belum ada pesan belajar (klik untuk tambah)</span>';
                 return `
                     <tr class="tx-row-clickable" onclick="openTxDetailModal('${t.id}')" title="Klik untuk membaca pesan alasan belajar">
                         <td class="py-3 px-4 font-medium">${t.date}</td>
@@ -1359,7 +1466,7 @@
                         <td class="py-3 px-4">${asset ? asset.name : '<span class="opacity-50">Aset Dihapus</span>'}</td>
                         <td class="py-3 px-4">
                             <div class="text-xs opacity-90 font-medium"><i class="fa-solid fa-book-open text-cyan-400 mr-1"></i>${reasonPreview}</div>
-                            ${t.note ? `<div class="text-[11px] opacity-60 mt-0.5">Catatan: ${escapeHtml(t.note)}</div>` : ''}
+                            ${t.note ? `<div class="text-[11px] opacity-60 mt-0.5">Catatan: ${t.note}</div>` : ''}
                         </td>
                         <td class="py-3 px-4 text-right font-bold ${isSetor ? 'text-emerald-400' : 'text-rose-400'}">
                             ${isSetor ? '+' : '-'} ${formatRp(t.amount)}
@@ -1401,14 +1508,13 @@
             }
         }
 
-        // presetType: 'setor' atau 'tarik'; presetAssetId: opsional
         function openTxModal(presetType = 'setor', presetAssetId = null) {
             if (state.assets.length === 0) {
                 alert('Silakan tambahkan minimal 1 Aset terlebih dahulu di menu Asset!');
                 return;
             }
             const select = document.getElementById('tx-asset');
-            select.innerHTML = state.assets.map(a => `<option value="${a.id}">${escapeHtml(a.name)} (${escapeHtml(a.category)})</option>`).join('');
+            select.innerHTML = state.assets.map(a => `<option value="${a.id}">${a.name} (${a.category})</option>`).join('');
             if (presetAssetId && state.assets.some(a => a.id === presetAssetId)) {
                 select.value = presetAssetId;
             }
@@ -1482,7 +1588,7 @@
                 <div class="flex justify-between"><span class="opacity-70">Jenis:</span><strong class="${isSetor ? 'text-emerald-400' : 'text-rose-400'}">${isSetor ? 'Stor / Beli Aset' : 'Tarik / Jual Aset'}</strong></div>
                 <div class="flex justify-between"><span class="opacity-70">Aset:</span><strong>${asset ? asset.name + ' (' + asset.category + ')' : 'Aset Dihapus'}</strong></div>
                 <div class="flex justify-between"><span class="opacity-70">Nominal:</span><strong class="${isSetor ? 'text-emerald-400' : 'text-rose-400'}">${isSetor ? '+' : '-'} ${formatRp(t.amount)}</strong></div>
-                ${t.note ? `<div class="flex justify-between"><span class="opacity-70">Catatan:</span><span>${escapeHtml(t.note)}</span></div>` : ''}
+                ${t.note ? `<div class="flex justify-between"><span class="opacity-70">Catatan:</span><span>${t.note}</span></div>` : ''}
             `;
 
             document.getElementById('tx-detail-reason').innerText = t.reason || 'Belum ada pesan/alasan belajar yang ditulis untuk transaksi ini.';
@@ -1525,11 +1631,8 @@
             renderAll();
         }
 
-        // ---------- PAGE 3: ASSET & INTERACTIVE DONUT ----------
+        // ---------- PAGE 3: ASSET ----------
         function renderAssets() {
-            const alertEl = document.getElementById('asset-target-alert');
-            if (alertEl) alertEl.innerHTML = buildTargetAlertHTML();
-
             renderAssetInteractiveDonut();
 
             const info = getAllocationAnalysis();
@@ -1542,39 +1645,8 @@
             }
 
             grid.innerHTML = state.assets.map(a => {
-                const diff = Number(a.currentBalance) - Number(a.initialBalance);
-                const pct = a.initialBalance > 0 ? (diff / a.initialBalance) * 100 : 0;
-
-                const catRow = info.rows.find(r => r.category === a.category);
-                const assetPortfolioPct = (Number(a.currentBalance || 0) / totalBalance) * 100;
-
-                let catWarningHTML = '';
-                if (catRow && catRow.isUnder) {
-                    catWarningHTML = `
-                        <div class="warn-box warn-box-danger" style="margin-top: 10px;">
-                            <div class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Alokasi Kategori ${escapeHtml(a.category)} KURANG!</div>
-                            <div class="mt-1">
-                                Baru <strong>${catRow.actualPct.toFixed(1)}%</strong> dari target <strong>${catRow.targetPct}%</strong>
-                                (kurang <strong>${Math.abs(catRow.diffPct).toFixed(1)}%</strong>, butuh tambahan ±<strong>${formatRp(catRow.deficitRp)}</strong>).
-                            </div>
-                        </div>
-                    `;
-                } else if (catRow && catRow.isOver) {
-                    catWarningHTML = `
-                        <div class="warn-box" style="margin-top: 10px;">
-                            <div class="font-bold"><i class="fa-solid fa-circle-exclamation mr-1"></i> Alokasi Kategori ${escapeHtml(a.category)} Melebihi Target</div>
-                            <div class="mt-1">
-                                Aktual <strong>${catRow.actualPct.toFixed(1)}%</strong> vs target <strong>${catRow.targetPct}%</strong> (+${catRow.diffPct.toFixed(1)}%).
-                            </div>
-                        </div>
-                    `;
-                } else if (catRow) {
-                    catWarningHTML = `
-                        <div class="mt-2.5 text-[11px] text-emerald-400 font-semibold">
-                            <i class="fa-solid fa-circle-check mr-1"></i> Kategori ${escapeHtml(a.category)} sesuai target (${catRow.actualPct.toFixed(1)}% / ${catRow.targetPct}%)
-                        </div>
-                    `;
-                }
+                const m = computeAssetMetrics(a);
+                const assetPortfolioPct = (m.curr / totalBalance) * 100;
 
                 return `
                     <div class="glass p-5 flex flex-col justify-between relative group">
@@ -1583,8 +1655,8 @@
                                 <div class="flex items-center gap-3">
                                     <img src="${a.image || 'https://via.placeholder.com/60'}" class="w-14 h-14 rounded-2xl object-cover border border-white/25 shadow-md">
                                     <div>
-                                        <span class="text-[11px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-semibold">${escapeHtml(a.category)}</span>
-                                        <h3 class="font-bold text-base mt-1">${escapeHtml(a.name)}</h3>
+                                        <span class="text-[11px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-semibold">${a.category}</span>
+                                        <h3 class="font-bold text-base mt-1">${a.name}</h3>
                                         <div class="text-[11px] opacity-65">Porsi aset ini: <strong>${assetPortfolioPct.toFixed(1)}%</strong> dari total portofolio</div>
                                     </div>
                                 </div>
@@ -1600,17 +1672,35 @@
 
                             <div class="mt-5 space-y-2">
                                 <div class="flex justify-between text-xs">
-                                    <span class="opacity-65">Saldo Awal</span>
-                                    <span class="font-semibold">${formatRp(a.initialBalance)}</span>
+                                    <span class="opacity-65">Harga / Saldo Awal</span>
+                                    <span class="font-semibold">${formatRp(m.init)}</span>
                                 </div>
                                 <div class="flex justify-between text-sm">
-                                    <span class="opacity-80 font-medium">Saldo Saat Ini</span>
-                                    <span class="font-bold text-cyan-400">${formatRp(a.currentBalance)}</span>
+                                    <span class="opacity-80 font-medium">Harga / Saldo Saat Ini</span>
+                                    <span class="font-bold text-cyan-400">${formatRp(m.curr)}</span>
+                                </div>
+                                <div class="flex justify-between text-xs pt-1 border-t border-white/10">
+                                    <span class="opacity-65">Total Modal (Awal + Transaksi)</span>
+                                    <span class="font-semibold">${formatRp(m.totalCapitalAsset)}</span>
                                 </div>
                             </div>
 
-                            <!-- TOMBOL CEPAT STOR & TARIK DI SETIAP KARTU ASET -->
-                            <div class="grid grid-cols-2 gap-2 mt-4">
+                            <div class="glass-inner p-2.5 rounded-xl mt-3 grid grid-cols-3 gap-1 text-center">
+                                <div>
+                                    <div class="text-[10px] opacity-65 uppercase font-bold">ROI</div>
+                                    <div class="text-xs font-extrabold ${m.assetRoi >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${m.assetRoi >= 0 ? '+' : ''}${m.assetRoi.toFixed(1)}%</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] opacity-65 uppercase font-bold">XIRR</div>
+                                    <div class="text-xs font-extrabold text-cyan-400">${m.xirr >= 0 ? '+' : ''}${m.xirr.toFixed(1)}%</div>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] opacity-65 uppercase font-bold">TWR</div>
+                                    <div class="text-xs font-extrabold text-purple-400">${m.twr >= 0 ? '+' : ''}${m.twr.toFixed(1)}%</div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 mt-3">
                                 <button onclick="openTxModal('setor', '${a.id}')" class="py-2 px-3 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-300 font-bold text-xs flex items-center justify-center gap-1 border border-emerald-500/30 transition">
                                     <i class="fa-solid fa-arrow-down"></i> + Stor
                                 </button>
@@ -1618,14 +1708,12 @@
                                     <i class="fa-solid fa-arrow-up"></i> - Tarik
                                 </button>
                             </div>
-
-                            ${catWarningHTML}
                         </div>
 
                         <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-between text-xs">
-                            <span class="opacity-65">Kinerja</span>
-                            <span class="font-bold ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
-                                ${diff >= 0 ? '▲' : '▼'} ${pct.toFixed(1)}% (${diff >= 0 ? '+' : ''}${formatRp(diff)})
+                            <span class="opacity-65">Total P/L Aset</span>
+                            <span class="font-bold ${m.assetProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                                ${m.assetProfit >= 0 ? '▲ +' : '▼ '}${formatRp(m.assetProfit)}
                             </span>
                         </div>
                     </div>
@@ -1696,7 +1784,7 @@
                 pathsHTML += `
                     <path d="${d}" fill="${col}" class="donut-slice ${isSel ? 'selected' : ''}"
                         onclick="selectAssetSlice('${a.id}')">
-                        <title>${escapeHtml(a.name)}: ${(frac * 100).toFixed(1)}% (${formatRp(val)})</title>
+                        <title>${a.name}: ${(frac * 100).toFixed(1)}% (${formatRp(val)})</title>
                     </path>
                 `;
                 currentAngle += sweep;
@@ -1723,7 +1811,7 @@
                     <button onclick="selectAssetSlice('${a.id}')" class="glass-inner p-2.5 rounded-xl flex items-center gap-2 text-left ${isSel ? 'ring-2 ring-cyan-400' : ''}" style="cursor:pointer;">
                         <span class="w-3 h-3 rounded-full inline-block flex-shrink-0" style="background:${col};"></span>
                         <div class="min-w-0 flex-1">
-                            <div class="text-xs font-bold truncate">${escapeHtml(a.name)}</div>
+                            <div class="text-xs font-bold truncate">${a.name}</div>
                             <div class="text-[11px] opacity-65">${pct.toFixed(1)}% • ${formatRp(val)}</div>
                         </div>
                     </button>
@@ -1734,15 +1822,7 @@
             const selVal = Number(selectedAsset.currentBalance || 0);
             const selPct = total > 0 ? (selVal / total) * 100 : 0;
             const selColor = SLICE_COLORS[(selIdx >= 0 ? selIdx : 0) % SLICE_COLORS.length];
-            const info = getAllocationAnalysis();
-            const catRow = info.rows.find(r => r.category === selectedAsset.category);
-
-            let statusText = '';
-            if (catRow) {
-                if (catRow.isUnder) statusText = `<span class="text-rose-400 font-bold">⚠ Kategori ${catRow.category} kurang ${Math.abs(catRow.diffPct).toFixed(1)}% dari target ${catRow.targetPct}%</span>`;
-                else if (catRow.isOver) statusText = `<span class="text-amber-400 font-bold">Kategori ${catRow.category} melebihi target +${catRow.diffPct.toFixed(1)}%</span>`;
-                else statusText = `<span class="text-emerald-400 font-bold">✓ Kategori ${catRow.category} sesuai target (${catRow.targetPct}%)</span>`;
-            }
+            const m = computeAssetMetrics(selectedAsset);
 
             infoBox.innerHTML = `
                 <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
@@ -1766,8 +1846,10 @@
                         <div class="text-lg font-extrabold text-emerald-400 mt-1">${formatRp(selVal)}</div>
                     </div>
                 </div>
-                <div class="mt-3 pt-2 border-t border-white/15 text-xs">
-                    ${statusText}
+                <div class="mt-3 pt-2 border-t border-white/15 text-xs flex flex-wrap gap-3 opacity-85">
+                    <span>ROI: <strong>${m.assetRoi >= 0 ? '+' : ''}${m.assetRoi.toFixed(1)}%</strong></span>
+                    <span>XIRR: <strong class="text-cyan-300">${m.xirr >= 0 ? '+' : ''}${m.xirr.toFixed(1)}%</strong></span>
+                    <span>TWR: <strong class="text-purple-300">${m.twr >= 0 ? '+' : ''}${m.twr.toFixed(1)}%</strong></span>
                 </div>
             `;
         }
@@ -1870,99 +1952,85 @@
             renderAll();
         }
 
-        // ---------- PAGE 4: KALKULATOR XIRR & TWR ----------
+        // ---------- PAGE 4: KALKULATOR OTOMATIS ----------
         function updateCalculatorPreview() {
             const s = getStats();
-            document.getElementById('calc-init-assets').innerText = formatRp(s.totalInitialAssets);
-            document.getElementById('calc-net-deposit').innerText = formatRp(s.netCashflow);
-            document.getElementById('calc-total-capital').innerText = formatRp(s.totalModal);
-            if (!document.getElementById('calc-current-balance').value) {
-                document.getElementById('calc-current-balance').value = s.totalCurrentBalance || '';
+            const curInput = document.getElementById('calc-current-balance');
+
+            if (curInput) {
+                curInput.value = s.totalCurrentBalance || 0;
             }
+
+            document.getElementById('calc-init-assets').innerText = formatRp(s.totalInitialAssets);
+            document.getElementById('calc-net-deposit').innerText = '+' + formatRp(s.totalSetor);
+            document.getElementById('calc-tarik-deposit').innerText = '-' + formatRp(s.totalTarik);
+            document.getElementById('calc-total-capital').innerText = formatRp(s.totalModal);
+
             document.getElementById('detail-money-init').innerText = formatRp(s.totalInitialAssets);
             document.getElementById('detail-money-in').innerText = '+' + formatRp(s.totalSetor);
             document.getElementById('detail-money-out').innerText = '-' + formatRp(s.totalTarik);
             document.getElementById('detail-money-capital').innerText = formatRp(s.totalModal);
+            document.getElementById('detail-money-current').innerText = formatRp(s.totalCurrentBalance);
+
+            calculateReturns(false);
         }
 
-        function computeXIRR(cashflows) {
-            if (cashflows.length < 2) return 0;
-            const hasPos = cashflows.some(c => c.amount > 0);
-            const hasNeg = cashflows.some(c => c.amount < 0);
-            if (!hasPos || !hasNeg) return 0;
-
-            const d0 = new Date(cashflows[0].date).getTime();
-            const years = cashflows.map(c => (new Date(c.date).getTime() - d0) / (365 * 24 * 3600 * 1000));
-
-            let rate = 0.15;
-            for (let iter = 0; iter < 100; iter++) {
-                let f = 0, df = 0;
-                for (let i = 0; i < cashflows.length; i++) {
-                    const denom = Math.pow(1 + rate, years[i]);
-                    f += cashflows[i].amount / denom;
-                    df += -years[i] * cashflows[i].amount / (denom * (1 + rate));
-                }
-                if (Math.abs(f) < 1e-7) break;
-                if (Math.abs(df) < 1e-12) break;
-                const nextRate = rate - f / df;
-                if (isNaN(nextRate) || nextRate <= -0.9999) break;
-                rate = nextRate;
-            }
-            return rate * 100;
-        }
-
-        function calculateReturns() {
+        function calculateReturns(fromManualInput = false) {
             const s = getStats();
-            const currentBalance = parseFloat(document.getElementById('calc-current-balance').value);
+            const inputEl = document.getElementById('calc-current-balance');
+            let currentBalance = parseFloat(inputEl ? inputEl.value : s.totalCurrentBalance);
+            if (isNaN(currentBalance) || currentBalance < 0) currentBalance = s.totalCurrentBalance;
 
-            if (isNaN(currentBalance) || currentBalance < 0) {
-                alert('Masukkan Saldo Sekarang dengan angka yang valid!');
-                return;
-            }
-
-            const totalCapital = s.totalModal;
-            const diff = currentBalance - totalCapital;
-            const statusText = diff >= 0 ? `Untung ${((diff / (totalCapital || 1)) * 100).toFixed(2)}%` : `Rugi ${((Math.abs(diff) / (totalCapital || 1)) * 100).toFixed(2)}%`;
+            const pm = computePortfolioMetrics(currentBalance);
+            const diff = pm.diff;
+            const pctDiff = pm.totalCapital > 0 ? (diff / pm.totalCapital) * 100 : 0;
+            const statusText = diff >= 0
+                ? `Untung ${pctDiff.toFixed(2)}% dari total modal`
+                : `Rugi ${Math.abs(pctDiff).toFixed(2)}% dari total modal`;
 
             const diffEl = document.getElementById('calc-result-diff');
-            diffEl.innerText = (diff >= 0 ? '+' : '') + formatRp(diff);
-            diffEl.className = `text-xl font-bold mt-1 ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-            document.getElementById('calc-result-status').innerText = statusText;
-
-            const sortedTx = [...state.transactions].sort((a, b) => new Date(a.date) - new Date(b.date));
-            const todayStr = new Date().toISOString().split('T')[0];
-            let startDate = sortedTx.length > 0 ? sortedTx[0].date : new Date(Date.now() - 365 * 24 * 3600 * 1000).toISOString().split('T')[0];
-
-            const cashflows = [];
-            if (s.totalInitialAssets > 0) {
-                cashflows.push({ date: startDate, amount: -s.totalInitialAssets });
+            if (diffEl) {
+                diffEl.innerText = (diff >= 0 ? '+' : '') + formatRp(diff);
+                diffEl.className = `text-xl font-bold mt-1 ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
             }
-            sortedTx.forEach(t => {
-                const amt = t.type === 'setor' ? -Number(t.amount) : Number(t.amount);
-                cashflows.push({ date: t.date, amount: amt });
-            });
-            cashflows.push({ date: todayStr, amount: currentBalance });
+            const statusEl = document.getElementById('calc-result-status');
+            if (statusEl) statusEl.innerText = statusText;
 
-            const xirrVal = computeXIRR(cashflows);
+            const xirrEl = document.getElementById('calc-result-xirr');
+            if (xirrEl) xirrEl.innerText = `${pm.xirr >= 0 ? '+' : ''}${pm.xirr.toFixed(2)}%`;
 
-            const firstDate = new Date(cashflows[0].date).getTime();
-            const lastDate = new Date(todayStr).getTime();
-            const days = Math.max((lastDate - firstDate) / (24 * 3600 * 1000), 1);
-            const years = days / 365;
+            const twrEl = document.getElementById('calc-result-twr');
+            if (twrEl) twrEl.innerText = `${pm.twr >= 0 ? '+' : ''}${pm.twr.toFixed(2)}%`;
 
-            const holdingPeriodReturn = totalCapital > 0 ? (currentBalance - totalCapital) / totalCapital : 0;
-            const twrAnnualized = years > 0 ? ((1 + holdingPeriodReturn) ** (1 / Math.max(years, 0.08)) - 1) * 100 : holdingPeriodReturn * 100;
-
-            document.getElementById('calc-result-xirr').innerText = `${xirrVal >= 0 ? '+' : ''}${xirrVal.toFixed(2)}%`;
-            document.getElementById('calc-result-twr').innerText = `${twrAnnualized >= 0 ? '+' : ''}${twrAnnualized.toFixed(2)}%`;
-
-            document.getElementById('detail-money-current').innerText = formatRp(currentBalance);
+            const curEl = document.getElementById('detail-money-current');
+            if (curEl) curEl.innerText = formatRp(currentBalance);
         }
 
-        // ---------- PAGE 5: PENGATURAN TARGET ALOKASI & EXCEL ----------
+        // ---------- PAGE 5: PENGATURAN, BACKUP JSON, EXCEL ----------
+        function getAllocationAnalysis() {
+            const totalBalance = state.assets.reduce((acc, a) => acc + Number(a.currentBalance || 0), 0);
+            const catActualVal = {};
+            CATEGORIES.forEach(c => { catActualVal[c] = 0; });
+
+            state.assets.forEach(a => {
+                const cat = CATEGORIES.includes(a.category) ? a.category : 'Saham';
+                catActualVal[cat] += Number(a.currentBalance || 0);
+            });
+
+            const targetSum = CATEGORIES.reduce((sum, c) => sum + Number(state.targets[c] || 0), 0);
+            const rows = CATEGORIES.map(cat => {
+                const targetPct = Number(state.targets[cat] || 0);
+                const actualVal = catActualVal[cat] || 0;
+                const actualPct = totalBalance > 0 ? (actualVal / totalBalance) * 100 : 0;
+                const diffPct = actualPct - targetPct;
+                return { category: cat, targetPct, actualVal, actualPct, diffPct };
+            });
+
+            return { totalBalance, targetSum, rows };
+        }
+
         function renderSettingsTargets() {
             const grid = document.getElementById('target-inputs-grid');
-            const alertBox = document.getElementById('settings-target-alert');
             const compBody = document.getElementById('target-comparison-body');
             const badge = document.getElementById('settings-target-total-badge');
 
@@ -1975,8 +2043,6 @@
                 badge.className = `px-4 py-1.5 rounded-full text-xs font-bold glass-inner ${Math.abs(info.targetSum - 100) <= 0.1 ? 'text-emerald-400' : 'text-amber-400'}`;
             }
 
-            if (alertBox) alertBox.innerHTML = buildTargetAlertHTML();
-
             grid.innerHTML = CATEGORIES.map(cat => `
                 <div>
                     <label class="block text-xs font-semibold opacity-75 mb-1">${cat === 'Reksadana' ? 'Reksadana / RDPU (%)' : cat + ' (%)'}</label>
@@ -1987,27 +2053,14 @@
                 </div>
             `).join('');
 
-            compBody.innerHTML = info.rows.map(r => {
-                const sign = r.diffPct >= 0 ? '+' : '';
-                let statusBadge = '';
-                if (r.isUnder) {
-                    statusBadge = `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 font-bold">⚠ Kurang ${Math.abs(r.diffPct).toFixed(1)}% (Butuh ${formatRp(r.deficitRp)})</span>`;
-                } else if (r.isOver) {
-                    statusBadge = `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 font-bold">Melebihi +${r.diffPct.toFixed(1)}%</span>`;
-                } else {
-                    statusBadge = `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold">✓ Sesuai Target</span>`;
-                }
-                return `
-                    <tr>
-                        <td class="py-2.5 px-3 font-bold">${r.category === 'Reksadana' ? 'Reksadana / RDPU' : r.category}</td>
-                        <td class="py-2.5 px-3">${r.targetPct}%</td>
-                        <td class="py-2.5 px-3">${r.actualPct.toFixed(1)}%</td>
-                        <td class="py-2.5 px-3">${formatRp(r.actualVal)}</td>
-                        <td class="py-2.5 px-3 font-bold ${r.isUnder ? 'text-rose-400' : r.isOver ? 'text-amber-400' : 'text-emerald-400'}">${sign}${r.diffPct.toFixed(1)}%</td>
-                        <td class="py-2.5 px-3">${statusBadge}</td>
-                    </tr>
-                `;
-            }).join('');
+            compBody.innerHTML = info.rows.map(r => `
+                <tr>
+                    <td class="py-2.5 px-3 font-bold">${r.category === 'Reksadana' ? 'Reksadana / RDPU' : r.category}</td>
+                    <td class="py-2.5 px-3">${r.targetPct}%</td>
+                    <td class="py-2.5 px-3">${r.actualPct.toFixed(1)}%</td>
+                    <td class="py-2.5 px-3">${formatRp(r.actualVal)}</td>
+                </tr>
+            `).join('');
         }
 
         function updateTargetDraftBadge() {
@@ -2025,35 +2078,102 @@
 
         function saveTargetAllocations() {
             const draft = {};
-            let sum = 0;
             CATEGORIES.forEach(cat => {
                 const el = document.getElementById('target-input-' + cat);
-                const val = Math.max(0, parseFloat(el ? el.value : 0) || 0);
-                draft[cat] = val;
-                sum += val;
+                draft[cat] = Math.max(0, parseFloat(el ? el.value : 0) || 0);
             });
-
-            if (Math.abs(sum - 100) > 0.1) {
-                if (!confirm(`Total target saat ini ${sum}% (bukan 100%). Tetap simpan?`)) return;
-            }
-
             state.targets = draft;
             saveData();
             renderAll();
-
-            const info = getAllocationAnalysis();
-            if (!info.isAllMatched) {
-                const kurangList = info.underList.map(u => `${u.category} (kurang ${Math.abs(u.diffPct).toFixed(1)}%)`).join(', ');
-                alert(`Target tersimpan!\n\nPEMBERITAHUAN: Alokasi aset Anda BELUM SESUAI TARGET.\nKategori yang kurang: ${kurangList || '-'}`);
-            } else {
-                alert('Target tersimpan! Alokasi aset Anda sudah sesuai target.');
-            }
+            alert('Target alokasi berhasil disimpan.');
         }
 
         function resetTargetsDefault() {
             state.targets = { Saham: 70, Reksadana: 10, Kripto: 10, Emas: 5, Obligasi: 0, Cash: 5 };
             saveData();
             renderAll();
+        }
+
+        // ---------- BACKUP & IMPORT JSON ----------
+        function exportBackupJSON() {
+            const payload = {
+                app: 'InvestGlass',
+                version: 5,
+                exportedAt: new Date().toISOString(),
+                data: state
+            };
+            const jsonStr = JSON.stringify(payload, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `InvestGlass_Backup_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            const statusEl = document.getElementById('json-backup-status');
+            if (statusEl) {
+                statusEl.innerHTML = `<span class="text-emerald-400 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>Backup JSON berhasil diunduh (${new Date().toLocaleTimeString('id-ID')}).</span>`;
+            }
+        }
+
+        function triggerImportJSON() {
+            const input = document.getElementById('import-json-input');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const statusEl = document.getElementById('json-backup-status');
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const incoming = parsed.data ? parsed.data : parsed;
+
+                    if (!incoming || !Array.isArray(incoming.assets) || !Array.isArray(incoming.transactions)) {
+                        alert('Format file JSON tidak valid! Pastikan file berasal dari fitur Backup InvestGlass.');
+                        if (statusEl) statusEl.innerHTML = `<span class="text-rose-400 font-semibold"><i class="fa-solid fa-circle-xmark mr-1"></i>Gagal import: struktur JSON tidak dikenali.</span>`;
+                        return;
+                    }
+
+                    const konfirmasi = confirm(
+                        `File: ${file.name}\n` +
+                        `Jumlah Aset: ${incoming.assets.length}\n` +
+                        `Jumlah Transaksi: ${incoming.transactions.length}\n\n` +
+                        `Import akan MENGGANTI seluruh data saat ini. Lanjutkan?`
+                    );
+                    if (!konfirmasi) return;
+
+                    state = {
+                        assets: incoming.assets,
+                        transactions: incoming.transactions,
+                        targets: Object.assign({ Saham: 70, Reksadana: 10, Kripto: 10, Emas: 5, Obligasi: 0, Cash: 5 }, incoming.targets || {}),
+                        darkMode: incoming.darkMode !== undefined ? Boolean(incoming.darkMode) : state.darkMode
+                    };
+
+                    selectedAssetSliceId = null;
+                    saveData();
+                    applyTheme();
+                    renderAll();
+
+                    if (statusEl) {
+                        statusEl.innerHTML = `<span class="text-emerald-400 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>Import berhasil! Data dipulihkan dari "${file.name}" (${incoming.assets.length} aset, ${incoming.transactions.length} transaksi).</span>`;
+                    }
+                    alert('Import data JSON berhasil! Seluruh dashboard telah diperbarui.');
+                } catch (err) {
+                    alert('Gagal membaca file JSON: ' + err.message);
+                    if (statusEl) statusEl.innerHTML = `<span class="text-rose-400 font-semibold"><i class="fa-solid fa-circle-xmark mr-1"></i>Gagal import: file JSON rusak/tidak valid.</span>`;
+                }
+            };
+            reader.readAsText(file);
         }
 
         // ---------- THEME & EXCEL ----------
@@ -2087,9 +2207,8 @@
         }
 
         function exportToExcel() {
-            if (typeof XLSX === 'undefined') { alert('Fitur ekspor belum siap: pustaka Excel gagal dimuat. Coba lagi saat online.'); return; }
             const s = getStats();
-            const alloc = getAllocationAnalysis();
+            const pm = computePortfolioMetrics(s.totalCurrentBalance);
 
             if (typeof XLSX !== 'undefined') {
                 const wb = XLSX.utils.book_new();
@@ -2098,37 +2217,45 @@
                     ['LAPORAN RINGKASAN PORTOFOLIO INVESTASI'],
                     ['Tanggal Export', new Date().toLocaleString('id-ID')],
                     [],
-                    ['METRIK', 'NILAI (RP)'],
-                    ['Total Saldo Investasi Saat Ini', s.totalCurrentBalance],
-                    ['Total Uang Awal (Saldo Awal Aset)', s.totalInitialAssets],
-                    ['Total Stor / Setor', s.totalSetor],
-                    ['Total Tarik / Penarikan', s.totalTarik],
-                    ['Arus Kas Bersih', s.netCashflow],
-                    ['Total Modal (Awal + Net Setoran)', s.totalModal],
-                    ['Keuntungan / Kerugian (P/L)', s.totalPL],
+                    ['METRIK', 'NILAI'],
+                    ['Total Nilai Aset Sekarang (Rp)', s.totalCurrentBalance],
+                    ['Total Uang Awal / Saldo Awal Aset (Rp)', s.totalInitialAssets],
+                    ['Total Stor / Setor (Rp)', s.totalSetor],
+                    ['Total Tarik / Penarikan (Rp)', s.totalTarik],
+                    ['Arus Kas Bersih (Rp)', s.netCashflow],
+                    ['Total Modal (Awal + Stor - Tarik) (Rp)', s.totalModal],
+                    ['Keuntungan / Kerugian P/L (Rp)', s.totalPL],
                     ['Return on Investment (%)', s.roi.toFixed(2) + '%'],
-                    ['Status Alokasi vs Target', alloc.isAllMatched ? 'SESUAI TARGET' : 'BELUM SESUAI TARGET']
+                    ['XIRR Tahunan (%)', pm.xirr.toFixed(2) + '%'],
+                    ['TWR Tahunan (%)', pm.twr.toFixed(2) + '%']
                 ];
                 const wsSummary = XLSX.utils.aoa_to_sheet(summaryData);
                 XLSX.utils.book_append_sheet(wb, wsSummary, 'Ringkasan');
 
-                const assetRows = state.assets.map(a => ({
-                    'Nama Aset': a.name,
-                    'Kategori': a.category,
-                    'Saldo Awal (Rp)': a.initialBalance,
-                    'Saldo Saat Ini (Rp)': a.currentBalance,
-                    'Selisih / P/L (Rp)': a.currentBalance - a.initialBalance,
-                    'Persentase Portofolio (%)': alloc.totalBalance > 0 ? ((a.currentBalance / alloc.totalBalance) * 100).toFixed(2) + '%' : '0%'
-                }));
+                const assetRows = state.assets.map(a => {
+                    const m = computeAssetMetrics(a);
+                    return {
+                        'Nama Aset': a.name,
+                        'Kategori': a.category,
+                        'Harga/Saldo Awal (Rp)': m.init,
+                        'Harga/Saldo Saat Ini (Rp)': m.curr,
+                        'Total Modal Aset (Rp)': m.totalCapitalAsset,
+                        'P/L Aset (Rp)': m.assetProfit,
+                        'ROI (%)': m.assetRoi.toFixed(2) + '%',
+                        'XIRR (%)': m.xirr.toFixed(2) + '%',
+                        'TWR (%)': m.twr.toFixed(2) + '%',
+                        'Porsi Portofolio (%)': s.totalCurrentBalance > 0 ? ((m.curr / s.totalCurrentBalance) * 100).toFixed(2) + '%' : '0%'
+                    };
+                });
                 const wsAssets = XLSX.utils.json_to_sheet(assetRows);
                 XLSX.utils.book_append_sheet(wb, wsAssets, 'Daftar Aset');
 
+                const alloc = getAllocationAnalysis();
                 const targetRows = alloc.rows.map(r => ({
                     'Kategori': r.category,
                     'Target (%)': r.targetPct,
                     'Aktual (%)': r.actualPct.toFixed(2),
-                    'Selisih (%)': r.diffPct.toFixed(2),
-                    'Status': r.isUnder ? `Kurang ${Math.abs(r.diffPct).toFixed(2)}%` : r.isOver ? 'Melebihi Target' : 'Sesuai'
+                    'Jumlah Saldo (Rp)': r.actualVal
                 }));
                 const wsTarget = XLSX.utils.json_to_sheet(targetRows);
                 XLSX.utils.book_append_sheet(wb, wsTarget, 'Target Alokasi');
@@ -2167,33 +2294,6 @@
             saveData();
             renderAll();
         }
-    </script>
-
-    <button id="pwa-install-btn" type="button" hidden
-        style="position:fixed;right:16px;bottom:16px;z-index:60;padding:12px 18px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font:600 14px 'Plus Jakarta Sans',sans-serif;box-shadow:0 10px 30px rgba(37,99,235,.45);cursor:pointer;">
-        Pasang Aplikasi
-    </button>
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('Service worker gagal didaftarkan:', err));
-            });
-        }
-        let deferredInstallPrompt = null;
-        const installBtn = document.getElementById('pwa-install-btn');
-        window.addEventListener('beforeinstallprompt', (event) => {
-            event.preventDefault();
-            deferredInstallPrompt = event;
-            installBtn.hidden = false;
-        });
-        installBtn.addEventListener('click', async () => {
-            if (!deferredInstallPrompt) return;
-            deferredInstallPrompt.prompt();
-            await deferredInstallPrompt.userChoice;
-            deferredInstallPrompt = null;
-            installBtn.hidden = true;
-        });
-        window.addEventListener('appinstalled', () => { installBtn.hidden = true; });
     </script>
 </body>
 </html>
